@@ -9,26 +9,32 @@
       --bg-color: #f8fafc;
       --card-bg: #ffffff;
       --text-color: #334155;
+      --muted-text: #64748b;
       --border-color: #cbd5e1;
       --primary-color: #6366f1;
       --primary-hover: #4f46e5;
-      
+
       /* Rating Colors */
-      --color-excellent: #15803d;
-      --bg-excellent: #f0fdf4;
+      --color-outstanding: #15803d;
+      --bg-outstanding: #f0fdf4;
 
-      --color-good: #0369a1;
-      --bg-good: #f0f9ff;
+      --color-great: #0369a1;
+      --bg-great: #f0f9ff;
 
-      --color-average: #b45309;
-      --bg-average: #fffbeb;
+      --color-good: #b45309;
+      --bg-good: #fffbeb;
 
       --color-bad: #b91c1c;
       --bg-bad: #fef2f2;
 
+      /* Fatal / Emergency Colors */
       --color-fatal: #ffffff;
-      --bg-fatal: #000000;
+      --bg-fatal: #0f172a;
       --border-fatal: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
@@ -41,11 +47,1152 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      box-sizing: border-box;
     }
 
     .game-container {
       background-color: var(--card-bg);
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-      max-width:
+      max-width: 780px;
+      width: 100%;
+      padding: 32px;
+      border: 2px solid var(--border-color);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .game-container.emergency-mode {
+      border-color: var(--border-fatal);
+      box-shadow: 0 14px 32px -5px rgba(220, 38, 38, 0.22);
+    }
+
+    .game-container.gameover-mode {
+      background-color: var(--bg-fatal);
+      color: var(--color-fatal);
+      border-color: var(--border-fatal);
+      box-shadow: 0 16px 36px -5px rgba(220, 38, 38, 0.35);
+    }
+
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 12px;
+    }
+
+    .progress-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted-text);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .score-tracker {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      background-color: #eef2ff;
+      padding: 6px 14px;
+      border-radius: 20px;
+    }
+
+    .emergency-banner {
+      background-color: var(--bg-bad);
+      border: 2px solid var(--border-fatal);
+      color: var(--color-bad);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: pulseAlert 2s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.22); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+
+    .step-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 10px 0;
+    }
+
+    .story-text {
+      font-size: 1.08rem;
+      line-height: 1.65;
+      margin-bottom: 20px;
+    }
+
+    .prompt-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #0f172a;
+    }
+
+    .choices-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .choice-btn {
+      background-color: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      color: var(--text-color);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      line-height: 1.45;
+      font-family: inherit;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary-color);
+      background-color: #eef2ff;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn:focus-visible,
+    .action-btn:focus-visible {
+      outline: 3px solid #818cf8;
+      outline-offset: 2px;
+    }
+
+    .choice-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+      transform: none;
+    }
+
+    .choice-btn.selected-positive {
+      border-color: var(--color-outstanding);
+      background-color: var(--bg-outstanding);
+      color: #0f172a;
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .choice-btn.tried-bad {
+      border-color: var(--color-bad);
+      background-color: var(--bg-bad);
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .feedback-box {
+      padding: 16px 18px;
+      border-radius: 10px;
+      font-size: 1rem;
+      line-height: 1.55;
+      margin-bottom: 14px;
+      border-left: 6px solid;
+    }
+
+    .feedback-box.outstanding {
+      background-color: var(--bg-outstanding);
+      color: var(--color-outstanding);
+      border-color: var(--color-outstanding);
+    }
+
+    .feedback-box.great {
+      background-color: var(--bg-great);
+      color: var(--color-great);
+      border-color: var(--color-great);
+    }
+
+    .feedback-box.good {
+      background-color: var(--bg-good);
+      color: var(--color-good);
+      border-color: var(--color-good);
+    }
+
+    .feedback-box.bad {
+      background-color: var(--bg-bad);
+      color: var(--color-bad);
+      border-color: var(--color-bad);
+    }
+
+    .discussion-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .action-btn {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 1rem;
+      cursor: pointer;
+      font-weight: 700;
+      width: 100%;
+      transition: background-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .action-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .action-btn.danger-btn {
+      background-color: var(--border-fatal);
+    }
+
+    .action-btn.danger-btn:hover {
+      background-color: #b91c1c;
+    }
+
+    .action-btn.secondary-btn {
+      background-color: #334155;
+      margin-top: 10px;
+    }
+
+    .action-btn.secondary-btn:hover {
+      background-color: #1e293b;
+    }
+
+    .intro-list {
+      background-color: #eef2ff;
+      border-left: 4px solid var(--primary-color);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+      line-height: 1.65;
+    }
+
+    .intro-list ul {
+      margin: 8px 0 0 0;
+      padding-left: 20px;
+    }
+
+    .debrief-card {
+      background-color: #f8fafc;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .gameover-card {
+      background-color: #1e293b;
+      border: 2px solid var(--border-fatal);
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 20px;
+      line-height: 1.65;
+    }
+
+    .band-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-pill {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 12px;
+      }
+      .game-container {
+        padding: 20px;
+      }
+      .step-heading {
+        font-size: 1.12rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container" class="game-container">
+
+    <!-- LANDING PAGE -->
+    <div id="landing-page">
+      <h1 style="margin-top:0; color:#0f172a;">The Casual Game Night: B2 Survival 🎲🍕</h1>
+      <p class="story-text">
+        Welcome to <strong>The Casual Game Night (B2 Edition)</strong>! Your friend Alex has invited a small group over for takeout, drinks, and strategy board games. Navigating adult social gatherings in English takes tact, humor, and diplomatic phrasing—especially when unexpected social friction and two real-life emergencies put everyone to the test!
+      </p>
+
+      <div class="intro-list">
+        <strong>Rules, Nuance & Survival Scoring:</strong>
+        <ul>
+          <li><strong>12 Social Scenarios + 2 Emergency Situations:</strong> 14 total rounds with randomized choices.</li>
+          <li>🟩 <strong>Outstanding (+3 pts):</strong> Idiomatic, tactful, and socially sharp B2 English.</li>
+          <li>🟦 <strong>Great (+2 pts):</strong> Polite, natural, and effective communication.</li>
+          <li>🟨 <strong>Good (+1 pt):</strong> Acceptable, though slightly passive or less nuanced.</li>
+          <li>🟥 <strong>Misstep (-1 pt):</strong> Blunt, awkward, or tone-deaf. In regular scenarios, you lose 1 point and try again.</li>
+          <li>🚨 <strong>Emergency Game Over Risk:</strong> During the <strong>2 Emergency Situations</strong>, a reckless <strong>-1 pt</strong> choice triggers an immediate <strong>Game Over</strong>!</li>
+          <li><strong>Maximum Score:</strong> 42 Points.</li>
+        </ul>
+      </div>
+
+      <button type="button" class="action-btn" id="start-btn">Start Game Night →</button>
+    </div>
+
+    <!-- GAMEPLAY PAGE -->
+    <div id="gameplay-page" style="display: none;">
+      <div class="header-bar">
+        <div id="progress" class="progress-title">Scenario 1 of 12</div>
+        <div id="score" class="score-tracker">Score: 0 / 42</div>
+      </div>
+
+      <div id="emergency-banner" class="emergency-banner" style="display: none;">
+        <span>🚨</span>
+        <span>EMERGENCY SITUATION! Think fast—a reckless mistake (-1 pt) means GAME OVER!</span>
+      </div>
+
+      <h2 id="step-title" class="step-heading"></h2>
+      <div id="story" class="story-text"></div>
+      <div id="feedback" class="feedback-box" style="display: none;" aria-live="polite"></div>
+      <div id="discussion" class="discussion-box" style="display: none;"></div>
+      <div id="prompt" class="prompt-text"></div>
+      <div id="choices" class="choices-grid"></div>
+      <button type="button" id="continue-btn" class="action-btn" style="display: none;">Continue →</button>
+    </div>
+
+    <!-- GAME OVER PAGE -->
+    <div id="gameover-page" style="display: none;">
+      <h2 style="margin-top:0; color:#f87171;">🚨 GAME OVER: Crisis Escalated!</h2>
+      <div id="gameover-content" class="gameover-card"></div>
+      <button type="button" class="action-btn danger-btn" id="retry-emergency-btn">Retry This Emergency ↺</button>
+      <button type="button" class="action-btn secondary-btn" id="restart-from-gameover-btn">Restart Full Game from Scenario 1</button>
+    </div>
+
+    <!-- DEBRIEFING PAGE -->
+    <div id="debrief-page" style="display: none;">
+      <h2 style="margin-top:0; color:#0f172a;">Your Game Night Debrief 🏆</h2>
+      <div id="debrief-content"></div>
+      <button type="button" class="action-btn" id="play-again-btn">Play Again (New Shuffle) ↺</button>
+    </div>
+
+  </div>
+
+  <script>
+    const gameSteps = [
+      {
+        id: 1,
+        isEmergency: false,
+        label: "Scenario 1 of 12",
+        title: "Scenario 1: Arriving 15 Minutes Late",
+        text: "Due to an unexpected subway delay, you arrive at Alex's apartment 15 minutes late holding a bottle of craft soda and a bag of artisan pretzels.",
+        prompt: "How do you greet Alex when he opens the door?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Smile warmly and say: 'Hey Alex! So sorry I'm running a bit behind—the subway stalled. Thanks so much for hosting; I brought these for the table!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Natural B2 phrasing! 'Running a bit behind' sounds relaxed and idiomatic, and thanking the host shifts the focus immediately to positive energy.",
+            discussion: "What is the difference between 'I'm running behind' and 'I'm late' in terms of social tone?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Hi Alex, apologies for the delay! Hope you haven't started without me—here are some snacks.'",
+            feedback: "🟦 GREAT (+2 pts): Friendly, upbeat, and natural! 'Hope you haven't started without me' is a great playful opener.",
+            discussion: "How much lateness is considered acceptable for a casual house hangout in your culture?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say: 'Sorry I'm late, traffic was terrible.' and hand him the bag.",
+            feedback: "🟨 GOOD (+1 pt): Perfectly polite, though adding a warm greeting or thanking the host makes you sound much more engaged.",
+            discussion: "Why is it helpful to keep apologies brief rather than over-explaining at the door?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Walk in and say: 'You didn't even notice I was late, did you? Honestly, the trains here are a complete joke.'",
+            feedback: "🟥 MISSTEP (-1 pt): Starting the evening with complaints lowers the energy in the room. Don't worry—try a warmer, more appreciative entrance above!",
+            discussion: "How can small talk at the door set the mood for the entire evening?"
+          }
+        ]
+      },
+      {
+        id: 2,
+        isEmergency: false,
+        label: "Scenario 2 of 12",
+        title: "Scenario 2: Breaking Into an Inside Joke",
+        text: "In the living room, Sarah and Alex are laughing hard about a camping trip you weren't on, while Alex's coworker Daniel—whom you've just met—stands nearby looking slightly lost.",
+        prompt: "How do you bridge the conversation so everyone feels included?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Smile and say: 'Sounds like there's a great story behind that! By the way, I'm [Your Name]—Daniel and I were just catching up. What happened on this trip?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Masterful social awareness! You showed curiosity about their joke while smoothly pulling Daniel into the circle.",
+            discussion: "How do you handle conversations when friends bring up shared memories you weren't part of?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Turn to Daniel and say: 'I think we missed the backstory on this one! Hi, I'm [Your Name]—how do you know Alex?'",
+            feedback: "🟦 GREAT (+2 pts): Clever and empathetic! Turning a moment of exclusion into shared humor with the newcomer is a top B2 skill.",
+            discussion: "What makes someone a 'social connector' at a party?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Smile politely, introduce yourself to Daniel, and wait for Sarah and Alex to finish laughing.",
+            feedback: "🟨 GOOD (+1 pt): Polite and respectful, though inviting them to explain the backstory brings the whole group together faster.",
+            discussion: "When is it better to wait patiently versus jumping into an ongoing conversation?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Interrupt sharply: 'Okay, stop talking about trips nobody else went on—it's really rude to leave people out.'",
+            feedback: "🟥 MISSTEP (-1 pt): Even when your intention is fair, scolding friends publicly creates instant awkwardness. You've got this—try a lighter touch above!",
+            discussion: "Why is playful curiosity more effective than direct criticism in casual groups?"
+          }
+        ]
+      },
+      {
+        id: 3,
+        isEmergency: false,
+        label: "Scenario 3 of 12",
+        title: "Scenario 3: Negotiating the Takeout Order",
+        text: "The group is ordering Thai takeout to share family-style. Someone suggests ordering extra-spicy curry for the whole table, but you can't handle super spicy food.",
+        prompt: "How do you speak up without sounding difficult?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Say lightly: 'I'm a bit of a lightweight when it comes to spice! Could we get that medium and ask for chili flakes on the side so everyone's happy?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Brilliant B2 diplomacy! Self-deprecating humor ('a bit of a lightweight') plus a practical compromise ('on the side') solves the problem effortlessly.",
+            discussion: "What idioms or expressions do you know for describing your tolerance for spicy food?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Mind if we go mild or medium on one of the dishes? I'd love to try it without setting my mouth on fire!'",
+            feedback: "🟦 GREAT (+2 pts): Lighthearted, clear, and polite! Asking 'Mind if we...?' softens requests naturally.",
+            discussion: "How does using 'Mind if we...?' or 'Would it work if...?' change the tone of a request?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say: 'Go ahead and get it spicy—I'll just stick to the spring rolls and rice.'",
+            feedback: "🟨 GOOD (+1 pt): Easygoing, though speaking up politely ensures you get a full meal too!",
+            discussion: "Do you tend to accommodate the group or state your preferences clearly when ordering food?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Frown and say: 'No way, nobody normal enjoys burning their tongue off. Order something mild.'",
+            feedback: "🟥 MISSTEP (-1 pt): Dismissing others' tastes and issuing commands comes across as bossy. Keep practicing polite hedging—try another option!",
+            discussion: "How can we disagree about food without sounding demanding?"
+          }
+        ]
+      },
+      {
+        id: 4,
+        isEmergency: false,
+        label: "Scenario 4 of 12",
+        title: "Scenario 4: Clarifying Ambiguous House Rules",
+        text: "Alex sets up a popular card-drafting game, but halfway through his explanation, you realize he is using a 'house rule' that completely changes how points are scored.",
+        prompt: "How do you check the rule without sounding like a know-it-all?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Ask cheerfully: 'Oh interesting—are we playing with house rules tonight? When I've played before, bonus cards scored at the end, so I just want to make sure I plan right!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Tactful and sharp! Framing it as curiosity ('house rules') rather than 'you're wrong' keeps the host respected and clarifies the strategy.",
+            discussion: "Have you ever played a board or card game where different families or friends had completely different 'house rules'?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Just to double-check so I don't mess up my strategy—do bonus cards count every round or only at the end?'",
+            feedback: "🟦 GREAT (+2 pts): Focused on clarity rather than ego! Asking 'Just to double-check...' is a B2 staple.",
+            discussion: "Why is 'Just to double-check' such a useful phrase at work and in social life?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say nothing now and wait to see how everyone else scores their cards in round one.",
+            feedback: "🟨 GOOD (+1 pt): Safe and non-confrontational, though asking upfront prevents misunderstandings during scoring.",
+            discussion: "When is it worth clarifying rules beforehand versus observing first?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Grab the rulebook out of Alex's hand and say: 'Actually, you're teaching it wrong. Let me read the real rules.'",
+            feedback: "🟥 MISSTEP (-1 pt): Snatching the rulebook undermines the host in front of guests. No worries—choose a more collaborative check above!",
+            discussion: "How can you correct someone gently without hurting their pride?"
+          }
+        ]
+      },
+      {
+        id: 5,
+        isEmergency: true,
+        label: "🚨 EMERGENCY 1 OF 2",
+        title: "EMERGENCY 1: Smoldering Power Strip!",
+        text: "While everyone is focused on the game, you smell sharp burning plastic. Looking behind the sofa, you see an overloaded extension cord sparking where someone plugged in both a space heater and a mini-fridge—small flames are licking the carpet edge!",
+        prompt: "Smoke is rising fast. What action do you take right now?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Shout clearly: 'Electrical fire behind the sofa! Alex, flip the main circuit breaker off right now—nobody throw water on it! Grab the dry-chemical extinguisher or baking soda!'",
+            feedback: "🟩 EMERGENCY CLEARED (+3 pts): Outstanding crisis command! Cutting power at the breaker, warning everyone against water (which conducts electricity), and calling for a Class C extinguisher prevents electrocution and saves the apartment.",
+            discussion: "Do you know the difference between Class A (wood/paper), Class B (grease/liquid), and Class C (electrical) fires?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Call out firmly: 'Everyone step back from the sofa! Alex, cut the power at the fuse box while I grab the fire extinguisher from the kitchen!'",
+            feedback: "🟦 EMERGENCY CLEARED (+2 pts): Decisive, calm, and safe! Evacuating the immediate area and cutting the power source is textbook emergency response.",
+            discussion: "Why are short imperative verbs ('Step back!', 'Cut the power!', 'Grab the extinguisher!') essential in emergencies?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Alert everyone immediately, tell Alex to shut off the wall breaker, and keep everyone clear of the smoke while preparing to call 112/911.",
+            feedback: "🟨 EMERGENCY CLEARED (+1 pt): Solid instincts! Alerting the room, cutting power, and keeping a clear exit path keeps everyone safe.",
+            discussion: "Where is the circuit breaker (fuse box) located in your home, and could you explain where it is in English?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Grab the large pitcher of iced drinks off the table and dump it straight onto the sparking power strip!",
+            feedback: "🟥 GAME OVER (-1 pt): Water conducts electricity! Pouring liquid onto a live sparking power strip risks severe electric shock and spreads electrical fires. Always cut power at the breaker first!",
+            discussion: "What should you do if an electrical fire cannot be extinguished within a few seconds?"
+          }
+        ]
+      },
+      {
+        id: 6,
+        isEmergency: false,
+        label: "Scenario 5 of 12",
+        title: "Scenario 5: Spilling on a Collector's Edition Board",
+        text: "After airing out the living room and unplugging the heater, the game resumes. Reaching for your dice, your elbow clips a glass of sparkling grape juice, splashing it onto the corner of Alex's deluxe wooden game board.",
+        prompt: "How do you handle the accident?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Jump up immediately: 'Oh no, I am so sorry Alex! Let's lift the cards off first—where are your paper towels? And if anything's warped, I'll gladly replace it!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Exemplary accountability! Prioritizing saving the components, grabbing towels immediately, and offering to replace damaged items shows true maturity.",
+            discussion: "How do you express sincere responsibility in English without sounding overly dramatic?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say right away: 'My fault completely! Let me grab a cloth from the kitchen right now so we can blot it dry before it stains.'",
+            feedback: "🟦 GREAT (+2 pts): Fast ownership and practical action! 'Blot it dry' is great B2 vocabulary.",
+            discussion: "What is the difference between 'wipe' and 'blot' when cleaning up a spill?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Apologize repeatedly and start dabbing the board with your paper napkin while Alex goes for a towel.",
+            feedback: "🟨 GOOD (+1 pt): Polite and helpful, though offering to fetch the kitchen towel yourself relieves the host.",
+            discussion: "Why does offering a concrete fix ('I'll replace it if needed') immediately reassure a host?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Shrug and say: 'Well, that's why you shouldn't allow drinks on the table during board games!'",
+            feedback: "🟥 MISSTEP (-1 pt): Blaming the host for a spill you caused will instantly sour the friendship. Keep going—pick an accountable response above!",
+            discussion: "Why is deflecting blame after an accident one of the fastest ways to create tension?"
+          }
+        ]
+      },
+      {
+        id: 7,
+        isEmergency: false,
+        label: "Scenario 6 of 12",
+        title: "Scenario 6: Splitting an Uneven Takeout Tab",
+        text: "The Thai food arrives. Everyone shared three main dishes ($14 each), while Daniel also ordered two specialty craft beers ($16 extra) for himself. Alex asks how everyone wants to split the $58 bill.",
+        prompt: "How do you handle splitting the cost smoothly?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Say casually: 'So the shared food comes to $14 a head—I'll transfer my $14 plus tip right now! Thanks for putting it on your card, Alex.'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Smooth, fair, and natural! Using '$14 a head' (per person) clarifies the shared food split politely without calling Daniel out awkwardly.",
+            discussion: "What does 'per head' or 'a head' mean when splitting costs in English?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Should we split the shared dishes four ways and cover our own drinks? I'll send you my share on Venmo/PayPal now.'",
+            feedback: "🟦 GREAT (+2 pts): Fair, transparent, and polite! Proposing a clear rule before sending money avoids confusion.",
+            discussion: "In your country, is it normal to split bills evenly or itemize drinks and extras?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Offer to split the whole $58 four ways ($14.50 each) just to keep things simple.",
+            feedback: "🟨 GOOD (+1 pt): Generous and conflict-free when the difference is small, though separating pricey drinks is totally reasonable too.",
+            discussion: "When is it worth itemizing a bill versus splitting it evenly for simplicity?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Point at Daniel and say: 'I'm definitely not subsidizing Daniel's expensive beer habit—make him pay his own tab!'",
+            feedback: "🟥 MISSTEP (-1 pt): Turning a few dollars into a public confrontation embarrasses a new guest. You're doing great—choose a smoother phrasing above!",
+            discussion: "How can you protect your budget in a group without making others feel awkward?"
+          }
+        ]
+      },
+      {
+        id: 8,
+        isEmergency: false,
+        label: "Scenario 7 of 12",
+        title: "Scenario 7: Steering Away from a Heated Debate",
+        text: "Over dinner, Daniel and Sarah start debating a controversial local housing policy. Their voices are getting sharper, and the relaxed game-night vibe is disappearing.",
+        prompt: "How do you diplomatically pivot the conversation?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Jump in lightly with a smile: 'Clearly there's a lot to unpack there—we might need a whole separate night for that debate! Before my food gets cold, who's winning round two?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Classic B2 conversational pivoting! Acknowledging the complexity ('a lot to unpack') validates both speakers before smoothly redirecting back to the game.",
+            discussion: "What phrases help you 'change the subject' politely in English when a conversation gets tense?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say cheerfully: 'You both make fair points, though I promised myself no heavy debates on a Friday night! Speaking of which, has anyone tried this pad thai yet?'",
+            feedback: "🟦 GREAT (+2 pts): Warm, balanced, and effective! Using humor ('no heavy debates on a Friday') disarms tension without taking sides.",
+            discussion: "Which topics are best avoided at casual social gatherings with new acquaintances?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Stay quiet, focus on eating your noodles, and wait for Alex to step in as host.",
+            feedback: "🟨 GOOD (+1 pt): Safe and neutral, though any guest can help keep the table mood light!",
+            discussion: "Do you feel comfortable intervening when two friends start arguing, or do you prefer staying out of it?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Loudly take sides and say: 'Honestly, Daniel has no idea what he's talking about—Sarah is 100% right.'",
+            feedback: "🟥 MISSTEP (-1 pt): Pouring fuel on the fire turns a friendly hangout into an argument. Keep the peace—pick a diplomatic pivot above!",
+            discussion: "Why is neutrality valuable when two acquaintances are getting heated?"
+          }
+        ]
+      },
+      {
+        id: 9,
+        isEmergency: false,
+        label: "Scenario 8 of 12",
+        title: "Scenario 8: Handling a Frustrated Player",
+        text: "Back at the game, Sarah draws three terrible cards in a row, wiping out her lead. She groans and mutters: 'Ugh, this game is pure luck—there's zero point in even trying now.'",
+        prompt: "How do you keep the banter encouraging and fun?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Laugh sympathetically and say: 'Ouch, the card gods are brutal tonight! Don't count yourself out yet—one good trade on the next turn flips the whole board.'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Empathetic and playful! 'Don't count yourself out yet' is great idiomatic English that validates her frustration while keeping her engaged.",
+            discussion: "What does the idiom 'don't count yourself out' mean in sports and games?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'That was a rough draw! Want to form a temporary alliance against Alex so he doesn't run away with the win?'",
+            feedback: "🟦 GREAT (+2 pts): Clever social gameplay! Offering a playful alliance restores fun and teamwork immediately.",
+            discussion: "How do friendly alliances or playful teasing make party games more entertaining?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Offer a sympathetic smile and say: 'Yeah, bad luck happens in this game.'",
+            feedback: "🟨 GOOD (+1 pt): Kind and supportive, though adding a bit of playful encouragement helps lift her mood even faster.",
+            discussion: "How do you balance being competitive with being a good sport?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Smirk and say: 'Stop whining—it's not luck, you just played your earlier turns really poorly.'",
+            feedback: "🟥 MISSTEP (-1 pt): Gloating when a friend is already frustrated is poor sportsmanship. Almost to the finish—pick a supportive response above!",
+            discussion: "What makes someone a 'bad winner' versus a 'good sport'?"
+          }
+        ]
+      },
+      {
+        id: 10,
+        isEmergency: true,
+        label: "🚨 EMERGENCY 2 OF 2",
+        title: "EMERGENCY 2: Silent Choking Hazard!",
+        text: "Everyone bursts out laughing at a funny move—while Daniel is mid-bite on a piece of chewy flatbread. Suddenly, Daniel stops laughing, goes wide-eyed, clutches his throat with both hands, and cannot make a sound or cough!",
+        prompt: "He is turning pale and cannot speak. What do you do immediately?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Act immediately: ask 'Are you choking?', tell Alex 'Call 112/911 right now!', stand behind Daniel, and deliver 5 firm back blows followed by 5 abdominal thrusts (Heimlich maneuver)!",
+            feedback: "🟩 EMERGENCY CLEARED (+3 pts): Textbook life-saving response! Silent clutching of the throat (the universal choking sign) means complete airway obstruction—calling emergency services immediately and alternating back blows with abdominal thrusts saves lives.",
+            discussion: "Have you ever taken a first-aid course, and can you describe the steps for helping a choking adult in English?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say firmly: 'He can't breathe—Alex, dial emergency services!' Stand behind Daniel, lean him forward, and perform sharp back blows between his shoulder blades and abdominal thrusts!",
+            feedback: "🟦 EMERGENCY CLEARED (+2 pts): Fast, decisive, and accurate! Leaning the person forward for back blows prevents the blockage from slipping deeper.",
+            discussion: "Why is someone who cannot cough or speak in much greater danger than someone who is coughing loudly?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Recognize that silent choking is a medical emergency, have Alex call an ambulance immediately, and start firm back blows between Daniel's shoulder blades while coaching him to stay calm.",
+            feedback: "🟨 EMERGENCY CLEARED (+1 pt): Good emergency recognition! Combining 5 back blows with 5 abdominal thrusts (Heimlich maneuver) gives the highest chance of clearing the airway.",
+            discussion: "What is the 'universal sign of choking' recognized worldwide?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Hand him a tall glass of water and say: 'Just swallow some water to wash it down, or go to the bathroom until it passes!'",
+            feedback: "🟥 GAME OVER (-1 pt): Never give liquids to someone whose airway is blocked (it cannot go down and worsens suffocation), and NEVER let a choking person walk away alone!",
+            discussion: "Why is letting a choking person go to the restroom alone one of the most dangerous mistakes people make?"
+          }
+        ]
+      },
+      {
+        id: 11,
+        isEmergency: false,
+        label: "Scenario 9 of 12",
+        title: "Scenario 9: Checking In After a Scare",
+        text: "Thanks to your quick action, the piece of food dislodged immediately! Daniel catches his breath, drinks some water once he's breathing normally, and insists he feels fine, though he seems a bit embarrassed.",
+        prompt: "How do you put Daniel at ease so the night recovers smoothly?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Put a reassuring hand on his shoulder and say warmly: 'No need to feel awkward at all—that can happen to anyone! Take all the time you need, and let us know if you'd rather just chill for a bit.'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Deep emotional intelligence! Normalizing the moment removes his embarrassment and gives him control over the pace.",
+            discussion: "Why do people often feel embarrassed after a medical scare, and how can friends help them feel comfortable?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Smile kindly and say: 'Just glad you're okay, man! Take a breather—we're in zero rush.'",
+            feedback: "🟦 GREAT (+2 pts): Warm, relaxed, and supportive! 'Take a breather' is great natural B2 vocabulary.",
+            discussion: "What does the phrase 'take a breather' mean?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Ask: 'Are you sure you're feeling okay?' and give him a few quiet minutes.",
+            feedback: "🟨 GOOD (+1 pt): Caring and respectful, though adding a warm joke or reassurance helps dissolve any lingering awkwardness.",
+            discussion: "How do you balance checking on someone without hovering over them?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Laugh loudly and say: 'Remind me never to invite you to dinner—you nearly died on a piece of bread!'",
+            feedback: "🟥 MISSTEP (-1 pt): Making fun of someone seconds after a scary moment feels cruel rather than funny. Keep going—pick a reassuring response above!",
+            discussion: "When is humor helpful after a tense situation, and when is it too soon?"
+          }
+        ]
+      },
+      {
+        id: 12,
+        isEmergency: false,
+        label: "Scenario 10 of 12",
+        title: "Scenario 10: Dodging an Unwanted Spoiler",
+        text: "Once everyone is relaxed again, Alex starts talking about the season finale of a thriller series you are only halfway through watching.",
+        prompt: "How do you stop the spoiler playfully?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Cover your ears with a grin and say: 'Hold up—no spoilers! I'm only on episode four, so give me 10 seconds to step into the kitchen if you're talking about the finale!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Playful, clear, and zero drama! Offering to step away briefly lets them chat if they want, or prompts them to switch topics willingly.",
+            discussion: "How do native speakers react playfully when someone is about to give a spoiler?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say lightly: 'Whoa, pause right there! I haven't caught up to the finale yet—save that thought until next week!'",
+            feedback: "🟦 GREAT (+2 pts): Energetic and natural! 'I haven't caught up yet' is the exact B2 phrase used for TV series.",
+            discussion: "What is the difference between 'catch up on a show' and 'binge-watch a show'?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say: 'Please don't tell me how it ends, I'm still watching it.'",
+            feedback: "🟨 GOOD (+1 pt): Clear and polite, though adding a lighthearted tone keeps the conversation bouncy.",
+            discussion: "Do spoilers ruin a movie or series for you, or do you not mind them?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Snap angrily: 'Shut up! Thanks for ruining the entire show, you always spoil everything.'",
+            feedback: "🟥 MISSTEP (-1 pt): Overreacting aggressively over a TV show dampens the room. You're almost at the end—try a playful response above!",
+            discussion: "How can exaggerated dramatic humor ('La-la-la, no spoilers!') work better than real anger?"
+          }
+        ]
+      },
+      {
+        id: 13,
+        isEmergency: false,
+        label: "Scenario 11 of 12",
+        title: "Scenario 11: Declining 'One More Round' Gracefully",
+        text: "It's 11:20 PM. Alex suggests starting a brand-new 90-minute game, but you have an early morning tomorrow and need to head home soon.",
+        prompt: "How do you set your boundary without killing the vibe?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Smile and say: 'I'd love to, honestly, but I've got an early start tomorrow so I should probably call it a night after this drink. Definitely count me in for that one next time!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Peak B2 fluency! 'I've got an early start', 'call it a night', and 'count me in next time' soften your refusal while affirming you had a great time.",
+            discussion: "What does the idiom 'call it a night' mean, and how do you use it naturally?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'You guys go ahead if you're up for another round! I'm going to head out soon since I have to be up early.'",
+            feedback: "🟦 GREAT (+2 pts): Polite and considerate—giving others permission to keep playing avoids making anyone feel guilty.",
+            discussion: "Why is it helpful to say 'You guys go ahead' when leaving a group gathering early?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say: 'It's getting a bit late for me, so I think I'll pass on another game.'",
+            feedback: "🟨 GOOD (+1 pt): Polite and clear ('I'll pass' is great idiomatic English), and mentioning next time adds extra warmth.",
+            discussion: "What are three polite ways to decline an invitation or extra round in English?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Yawn loudly and say: 'Starting another game at 11:20 is crazy—we've been here way too long already.'",
+            feedback: "🟥 MISSTEP (-1 pt): Implying the night dragged on too long can make the host feel bad. One last scenario after this—choose a gracious decline above!",
+            discussion: "How do you leave a party on a high note so people look forward to inviting you again?"
+          }
+        ]
+      },
+      {
+        id: 14,
+        isEmergency: false,
+        label: "Scenario 12 of 12",
+        title: "Scenario 12: The Warm Farewell & Follow-Up",
+        text: "You gather your coat and help carry empty glasses into Alex's kitchen before heading to the front door. Everyone says goodbye.",
+        prompt: "What are your parting words?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Say warmly: 'Thanks again for putting tonight together, Alex—it was a blast! Great meeting you, Daniel, and safe travels home everyone. Let's get something on the calendar soon!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): An unforgettable B2 send-off! Thanking the host ('putting tonight together'), acknowledging the new friend, and suggesting future plans leaves everyone smiling.",
+            discussion: "What does 'get something on the calendar' mean in casual conversation?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'I had such a fun night, thanks for hosting Alex! Text me when you guys get home safely!'",
+            feedback: "🟦 GREAT (+2 pts): Warm, caring, and completely natural! Asking friends to text when they get home shows genuine care.",
+            discussion: "Is texting 'Let me know you made it home safe' common among your friends?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Wave and say: 'Thanks for tonight, Alex! See everyone later!'",
+            feedback: "🟨 GOOD (+1 pt): Friendly and clear! Adding a specific mention of the new friend or next hangout elevates it even further.",
+            discussion: "How do farewells differ between close friends and people you just met that evening?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Slip out the front door silently while Alex is in the kitchen without saying goodbye to anyone.",
+            feedback: "🟥 MISSTEP (-1 pt): Disappearing without a word from a small four-person gathering leaves friends wondering if something is wrong. Finish strong—pick a warm goodbye above!",
+            discussion: "Why does a proper goodbye matter especially in small-group gatherings?"
+          }
+        ]
+      }
+    ];
+
+    const MAX_SCORE = gameSteps.length * 3; // 14 * 3 = 42
+
+    let currentIndex = 0;
+    let score = 0;
+    let stepResolved = false;
+    let scenariosCompleted = 0;
+    let emergenciesSurvived = 0;
+
+    // DOM References
+    const gameContainer = document.getElementById("game-container");
+    const landingPage = document.getElementById("landing-page");
+    const gameplayPage = document.getElementById("gameplay-page");
+    const gameoverPage = document.getElementById("gameover-page");
+    const debriefPage = document.getElementById("debrief-page");
+
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const emergencyBannerEl = document.getElementById("emergency-banner");
+    const stepTitleEl = document.getElementById("step-title");
+    const storyEl = document.getElementById("story");
+    const feedbackEl = document.getElementById("feedback");
+    const discussionEl = document.getElementById("discussion");
+    const promptEl = document.getElementById("prompt");
+    const choicesEl = document.getElementById("choices");
+    const continueBtn = document.getElementById("continue-btn");
+
+    // Unbiased Fisher-Yates shuffle
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateScoreDisplay() {
+      scoreEl.textContent = `Score: ${score} / ${MAX_SCORE}`;
+    }
+
+    function showScreen(screen) {
+      landingPage.style.display = screen === "landing" ? "block" : "none";
+      gameplayPage.style.display = screen === "gameplay" ? "block" : "none";
+      gameoverPage.style.display = screen === "gameover" ? "block" : "none";
+      debriefPage.style.display = screen === "debrief" ? "block" : "none";
+
+      gameContainer.classList.remove("emergency-mode", "gameover-mode");
+      if (screen === "gameover") {
+        gameContainer.classList.add("gameover-mode");
+      }
+    }
+
+    function startGame() {
+      currentIndex = 0;
+      score = 0;
+      stepResolved = false;
+      scenariosCompleted = 0;
+      emergenciesSurvived = 0;
+      updateScoreDisplay();
+      showScreen("gameplay");
+      renderStep();
+    }
+
+    function renderStep() {
+      if (currentIndex >= gameSteps.length) {
+        showDebrief();
+        return;
+      }
+
+      const step = gameSteps[currentIndex];
+      stepResolved = false;
+
+      if (step.isEmergency) {
+        gameContainer.classList.add("emergency-mode");
+        emergencyBannerEl.style.display = "flex";
+        progressEl.style.color = "#b91c1c";
+      } else {
+        gameContainer.classList.remove("emergency-mode");
+        emergencyBannerEl.style.display = "none";
+        progressEl.style.color = "";
+      }
+
+      progressEl.textContent = step.label;
+      stepTitleEl.textContent = step.title;
+      storyEl.textContent = step.text;
+      promptEl.textContent = step.prompt;
+
+      feedbackEl.style.display = "none";
+      feedbackEl.className = "feedback-box";
+      feedbackEl.textContent = "";
+
+      discussionEl.style.display = "none";
+      discussionEl.innerHTML = "";
+
+      continueBtn.style.display = "none";
+      choicesEl.innerHTML = "";
+
+      const shuffledChoices = shuffleArray(step.choices);
+
+      shuffledChoices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.addEventListener("click", () => handleChoice(choice, btn, step));
+        choicesEl.appendChild(btn);
+      });
+
+      gameContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function handleChoice(choice, clickedBtn, step) {
+      if (stepResolved || clickedBtn.disabled) {
+        return;
+      }
+
+      score += choice.pts;
+      updateScoreDisplay();
+
+      // Emergency Game Over condition (-1 pt during an Emergency)
+      if (step.isEmergency && choice.pts < 0) {
+        triggerGameOver(choice, step);
+        return;
+      }
+
+      feedbackEl.textContent = choice.feedback;
+      feedbackEl.className = `feedback-box ${choice.type}`;
+      feedbackEl.style.display = "block";
+
+      discussionEl.innerHTML = `<strong>💬 B2 Language & Discussion Prompt:</strong> ${choice.discussion}`;
+      discussionEl.style.display = "block";
+
+      if (choice.pts > 0) {
+        stepResolved = true;
+        if (step.isEmergency) {
+          emergenciesSurvived += 1;
+        } else {
+          scenariosCompleted += 1;
+        }
+
+        const allButtons = choicesEl.querySelectorAll(".choice-btn");
+        allButtons.forEach((btn) => {
+          btn.disabled = true;
+        });
+        clickedBtn.classList.add("selected-positive");
+
+        continueBtn.textContent =
+          currentIndex === gameSteps.length - 1
+            ? "View Final Debrief 🏆 →"
+            : "Continue →";
+        continueBtn.style.display = "block";
+      } else {
+        // Regular scenario -1 choice: lock this button so user cannot lose points twice on the same option
+        clickedBtn.disabled = true;
+        clickedBtn.classList.add("tried-bad");
+      }
+
+      feedbackEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function triggerGameOver(choice, step) {
+      showScreen("gameover");
+
+      const gameoverContent = document.getElementById("gameover-content");
+      gameoverContent.innerHTML = `
+        <div class="band-title" style="color:#f87171;">${step.title}</div>
+        <p><strong>What happened:</strong> ${choice.feedback.replace("🟥 GAME OVER (-1 pt): ", "")}</p>
+        <p style="background:#0f172a; padding:14px; border-radius:8px; border-left:4px solid #818cf8; color:#e2e8f0;">
+          <strong>🌟 Encouraging Coach Note:</strong> Real emergencies happen fast, and even native speakers freeze under pressure! Practicing crisis vocabulary and safety instincts in a low-stakes simulation is one of the smartest ways to prepare. Review the safety note above, discuss it with your classmates, and retry this emergency!
+        </p>
+        <div class="stat-pills">
+          <span class="stat-pill">Current Score: ${score} / ${MAX_SCORE}</span>
+          <span class="stat-pill">Scenarios Cleared: ${scenariosCompleted} / 12</span>
+        </div>
+      `;
+    }
+
+    function retryEmergency() {
+      // Restore the 1 point deducted on the failed emergency attempt
+      score += 1;
+      updateScoreDisplay();
+      showScreen("gameplay");
+      renderStep();
+    }
+
+    function nextStep() {
+      if (!stepResolved) return;
+      currentIndex += 1;
+      if (currentIndex < gameSteps.length) {
+        renderStep();
+      } else {
+        showDebrief();
+      }
+    }
+
+    function showDebrief() {
+      showScreen("debrief");
+
+      let bandTitle = "";
+      let bandColor = "";
+      let encouragingMessage = "";
+
+      if (score >= 36) {
+        bandTitle = "🏆 B2 Diplomatic Master & Crisis Hero!";
+        bandColor = "#15803d";
+        encouragingMessage =
+          "Outstanding performance! Your use of polite hedging, humor, inclusive social habits, and decisive emergency English was top-notch. You navigated every awkward moment with grace and kept everyone safe under pressure!";
+      } else if (score >= 26) {
+        bandTitle = "🌟 Socially Savvy Guest & Steady Leader!";
+        bandColor = "#0369a1";
+        encouragingMessage =
+          "Great work! You communicated tactfully, protected group harmony, and handled both emergencies effectively. Fine-tuning a few idiomatic softeners ('a bit of a lightweight', 'count me in next time') will push you straight toward C1 fluency!";
+      } else if (score >= 16) {
+        bandTitle = "👍 Solid Communicator & Survivor!";
+        bandColor = "#b45309";
+        encouragingMessage =
+          "Well done completing all 12 scenarios and surviving both emergencies! You have strong core instincts for group dynamics in English. Replay the game to experiment with how subtle shifts in tone and phrasing raise your score!";
+      } else {
+        bandTitle = "🌱 Resilient Learner — Great Practice!";
+        bandColor = "#6366f1";
+        encouragingMessage =
+          "You made it through all 12 scenarios and survived both emergencies—fantastic persistence! Mastering social nuance and tone at B2 takes experimentation, and every misstep here builds real-world intuition. Play again to test out the +3 responses!";
+      }
+
+      const debriefContent = document.getElementById("debrief-content");
+      debriefContent.innerHTML = `
+        <div class="debrief-card">
+          <div class="band-title" style="color:${bandColor};">${bandTitle}</div>
+          <div class="stat-pills">
+            <span class="stat-pill">Final Score: ${score} / ${MAX_SCORE}</span>
+            <span class="stat-pill">Scenarios Completed: ${scenariosCompleted} / 12</span>
+            <span class="stat-pill">Emergencies Survived: ${emergenciesSurvived} / 2</span>
+          </div>
+          <p>${encouragingMessage}</p>
+          <div class="discussion-box" style="margin-bottom:0;">
+            <strong>🗣️ Final Group Reflection:</strong> Which diplomatic phrase or idiom from tonight's game felt most natural to you, and which scenario would be hardest to navigate in real life?
+          </div>
+        </div>
+      `;
+    }
+
+    function resetGame() {
+      showScreen("landing");
+    }
+
+    // Event Listeners
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    continueBtn.addEventListener("click", nextStep);
+    document.getElementById("retry-emergency-btn").addEventListener("click", retryEmergency);
+    document.getElementById("restart-from-gameover-btn").addEventListener("click", resetGame);
+    document.getElementById("play-again-btn").addEventListener("click", resetGame);
+  </script>
+</body>
+</html>

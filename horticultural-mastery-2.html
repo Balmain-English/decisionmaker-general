@@ -1,328 +1,1700 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Vernal Estate — Advanced Horticultural Simulation</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --green-dark: #1a3c1a;
-    --green-mid: #3a5a40;
-    --green-light: #588157;
-    --green-pale: #dad7cd;
-    --earth: #344e41;
-    --gold: #a3b18a;
-    --red-soft: #bc4749;
-    --cream: #f8f9fa;
-    --text-dark: #1b263b;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Vernal Estate — Advanced Horticultural Simulation (C1)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #1a3c1a;
+      --green-mid: #3a5a40;
+      --green-light: #588157;
+      --green-pale: #dad7cd;
+      --earth: #344e41;
+      --gold: #a3b18a;
+      --amber: #b08d2d;
+      --red-soft: #bc4749;
+      --red-bg: #fdf2f2;
+      --cream: #f8f9fa;
+      --text-dark: #1b263b;
+      --muted: #52606d;
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    font-family: 'Lato', sans-serif;
-    background-color: var(--cream);
-    color: var(--text-dark);
-    min-height: 100vh;
-  }
+    body {
+      font-family: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
 
-  /* ── HEADER & EMOJI SCORING ── */
-  .site-header {
-    background: var(--green-dark);
-    color: var(--cream);
-    padding: 15px 25px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-  }
-  
-  .header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
+    /* ── HEADER & EMOJI SCORING ── */
+    .site-header {
+      background: var(--green-dark);
+      color: var(--cream);
+      padding: 15px 25px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
 
-  .site-header h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem;
-    font-style: italic;
-  }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
 
-  .garden-tracker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    min-height: 30px;
-    background: rgba(255,255,255,0.1);
-    padding: 8px;
-    border-radius: 8px;
-    border: 1px solid rgba(255,255,255,0.2);
-  }
+    .site-header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.45rem;
+      font-style: italic;
+    }
 
-  .emoji-point {
-    font-size: 1.4rem;
-    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-  }
+    .header-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
 
-  @keyframes popIn {
-    0% { transform: scale(0); opacity: 0; }
-    100% { transform: scale(1); opacity: 1; }
-  }
+    .stage-pill {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--green-pale);
+      letter-spacing: 0.04em;
+    }
 
-  /* ── INTERFACE ── */
-  .screen {
-    display: none;
-    max-width: 850px;
-    margin: 40px auto;
-    padding: 0 20px;
-    animation: fadeIn 0.8s ease;
-  }
-  .screen.active { display: block; }
+    .garden-tracker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
 
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .tracker-placeholder {
+      font-size: 0.84rem;
+      color: rgba(248, 249, 250, 0.65);
+      font-style: italic;
+    }
 
-  .scenario-card {
-    background: white;
-    padding: 40px;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-    border-left: 8px solid var(--green-mid);
-  }
+    .emoji-point {
+      font-size: 1.35rem;
+      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
 
-  .scenario-card h2 {
-    font-family: 'Playfair Display', serif;
-    margin-bottom: 20px;
-    color: var(--green-dark);
-  }
+    @keyframes popIn {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
 
-  .desc { font-size: 1.2rem; line-height: 1.8; margin-bottom: 30px; }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #d5ddd6;
+    }
 
-  .choices { display: flex; flex-direction: column; gap: 15px; }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--green-light);
+      transition: width 0.45s ease;
+    }
 
-  .choice-btn {
-    background: #fff;
-    border: 2px solid var(--green-pale);
-    padding: 18px 25px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 1.05rem;
-    text-align: left;
-    transition: 0.3s;
-    font-family: 'Lato', sans-serif;
-  }
+    /* ── INTERFACE SCREENS ── */
+    .screen {
+      display: none;
+      max-width: 860px;
+      margin: 34px auto 48px auto;
+      padding: 0 20px;
+      animation: fadeIn 0.5s ease;
+    }
+    .screen.active { display: block; }
 
-  .choice-btn:hover:not(:disabled) {
-    background: var(--green-pale);
-    border-color: var(--green-mid);
-  }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  .feedback {
-    margin-top: 30px;
-    padding: 25px;
-    border-radius: 8px;
-    display: none;
-  }
+    .scenario-card {
+      background: #ffffff;
+      padding: 36px 40px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      border-left: 8px solid var(--green-mid);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
 
-  .fb-good { background: #e8f5e9; border: 1px solid #2e7d32; color: #1b5e20; }
-  .fb-neutral { background: #fff8e1; border: 1px solid #fbc02d; color: #7f4d00; }
-  .fb-poor { background: #ffebee; border: 1px solid #c62828; color: #b71c1c; }
+    .scenario-card.emergency-card {
+      border-left-color: var(--red-soft);
+      box-shadow: 0 12px 34px rgba(188, 71, 73, 0.18);
+    }
 
-  .btn-action {
-    background: var(--green-dark);
-    color: white;
-    padding: 15px 35px;
-    border: none;
-    border-radius: 5px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 20px;
-  }
+    .scenario-card.gameover-card {
+      border-left-color: var(--red-soft);
+      background: #fffafa;
+    }
 
-  .final-stats { text-align: center; background: white; padding: 50px; border-radius: 15px; }
-  .final-stats h2 { font-size: 2.5rem; font-family: 'Playfair Display', serif; }
-</style>
+    .phase-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .phase-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--green-mid);
+      background: #eef3ee;
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .phase-tag.emergency-tag {
+      background: var(--red-bg);
+      color: var(--red-soft);
+      border: 1px solid #eab8b9;
+    }
+
+    .emergency-banner {
+      background: var(--red-bg);
+      border: 2px solid var(--red-soft);
+      color: #8f2d2f;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.45;
+    }
+
+    .scenario-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      margin-bottom: 16px;
+      color: var(--green-dark);
+      font-size: 1.75rem;
+    }
+
+    .desc {
+      font-size: 1.12rem;
+      line-height: 1.75;
+      margin-bottom: 24px;
+    }
+
+    .landing-rules {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0 26px 0;
+    }
+
+    .rule-badge {
+      background: #eef3ee;
+      border: 1px solid #cbd7cc;
+      color: var(--green-dark);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* ── C1 LEXICON WARM-UP ── */
+    .warmup-panel {
+      margin-top: 28px;
+      background: #f6f8f6;
+      border: 2px solid #d5dfd6;
+      border-radius: 12px;
+      padding: 24px 26px;
+      text-align: left;
+    }
+
+    .warmup-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .warmup-header h3 {
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--green-dark);
+      font-size: 1.28rem;
+    }
+
+    .merit-bonus-tag {
+      background: #fff8e1;
+      color: #7f4d00;
+      border: 1px solid #e6c665;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .warmup-sub {
+      font-size: 0.96rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+
+    .lexicon-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.8fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .term-col, .def-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lex-btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 2px solid #d5dfd6;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.94rem;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-dark);
+      transition: all 0.16s ease;
+      line-height: 1.4;
+    }
+
+    .lex-term {
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .lex-btn:hover:not(:disabled) {
+      border-color: var(--green-light);
+      background: #eef3ee;
+    }
+
+    .lex-btn.selected {
+      border-color: var(--amber);
+      background: #fff8e1;
+    }
+
+    .lex-btn.matched {
+      border-color: var(--green-light);
+      background: #e8f5e9;
+      color: #1b5e20;
+      cursor: default;
+    }
+
+    .lex-btn.wrong {
+      border-color: var(--red-soft);
+      background: var(--red-bg);
+    }
+
+    .warmup-msg {
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      min-height: 22px;
+      margin-bottom: 14px;
+    }
+
+    .cloze-box {
+      border-top: 1px dashed #c4d0c5;
+      padding-top: 16px;
+      margin-top: 12px;
+    }
+
+    .cloze-box h4 {
+      color: var(--green-dark);
+      margin-bottom: 12px;
+      font-size: 1.02rem;
+    }
+
+    .cloze-row {
+      background: #ffffff;
+      border: 1px solid #dce4dd;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .cloze-select {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 2px solid #c4d0c5;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: #f8faf8;
+      cursor: pointer;
+    }
+
+    .cloze-select.correct {
+      border-color: var(--green-light);
+      background: #e8f5e9;
+      color: #1b5e20;
+    }
+
+    .cloze-select.incorrect {
+      border-color: var(--red-soft);
+      background: var(--red-bg);
+      color: #8f2d2f;
+    }
+
+    .warmup-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-subtle {
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--green-mid);
+      background: #ffffff;
+      color: var(--green-dark);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .btn-subtle:hover { background: #eef3ee; }
+
+    /* ── CHOICES ── */
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .choice-btn {
+      background: #ffffff;
+      border: 2px solid var(--green-pale);
+      padding: 17px 22px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.03rem;
+      text-align: left;
+      transition: all 0.2s ease;
+      font-family: 'Lato', sans-serif;
+      color: var(--text-dark);
+      line-height: 1.5;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      background: #eef3ee;
+      border-color: var(--green-mid);
+      transform: translateX(4px);
+    }
+
+    .choice-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+      transform: none;
+    }
+
+    .choice-btn.chosen {
+      border-color: var(--green-dark);
+      background: #eef3ee;
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    /* ── FEEDBACK ── */
+    .feedback {
+      margin-top: 26px;
+      padding: 24px;
+      border-radius: 8px;
+      display: none;
+      line-height: 1.65;
+    }
+
+    .fb-exemplary { background: #e8f5e9; border: 1px solid #2e7d32; color: #1b5e20; }
+    .fb-proficient { background: #e3f2fd; border: 1px solid #1565c0; color: #0d47a1; }
+    .fb-adequate { background: #fff8e1; border: 1px solid #fbc02d; color: #7f4d00; }
+    .fb-critical { background: #ffebee; border: 1px solid #c62828; color: #b71c1c; }
+
+    .discussion-callout {
+      margin-top: 14px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 6px;
+      border-left: 4px solid var(--green-mid);
+      color: var(--text-dark);
+      font-size: 0.95rem;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-action {
+      background: var(--green-dark);
+      color: #ffffff;
+      padding: 15px 32px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      font-size: 1.02rem;
+      font-family: inherit;
+      transition: background 0.2s ease;
+    }
+
+    .btn-action:hover { background: var(--green-mid); }
+    .btn-full { width: 100%; }
+    .btn-danger { background: var(--red-soft); }
+    .btn-danger:hover { background: #9e383a; }
+    .btn-secondary { background: var(--earth); margin-top: 10px; }
+    .btn-secondary:hover { background: #263a30; }
+
+    /* ── FINAL & GAME OVER STATS ── */
+    .final-stats {
+      text-align: center;
+      background: #ffffff;
+      padding: 42px 36px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+      border-top: 8px solid var(--green-dark);
+    }
+
+    .final-stats h2 {
+      font-size: 2.1rem;
+      font-family: 'Playfair Display', Georgia, serif;
+      color: var(--green-dark);
+    }
+
+    .merit-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .merit-pill {
+      background: #eef3ee;
+      border: 1px solid #cbd7cc;
+      color: var(--green-dark);
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+
+    .coach-box {
+      text-align: left;
+      background: #f6f8f6;
+      border-left: 5px solid var(--green-mid);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin: 18px 0;
+      line-height: 1.6;
+      font-size: 0.98rem;
+    }
+
+    @media (max-width: 640px) {
+      .lexicon-grid { grid-template-columns: 1fr; }
+      .scenario-card { padding: 24px 20px; }
+    }
+  </style>
 </head>
 <body>
 
-<header class="site-header">
-  <div class="header-top">
-    <h1>The Vernal Estate</h1>
-    <div id="numericScore" style="font-weight: bold; color: var(--gold);">Merit: 0</div>
-  </div>
-  <div class="garden-tracker" id="emojiLine">
-    <!-- Emojis populate here -->
-  </div>
-</header>
-
-<main>
-  <!-- Landing -->
-  <section id="screen-start" class="screen active">
-    <div class="scenario-card" style="text-align:center">
-      <h2>Horticultural Mastery</h2>
-      <p class="desc">The vernal equinox approaches. As the steward of this landscape, your objective is to navigate the complexities of spring cultivation while maintaining ecological equilibrium. Do you possess the acumen to foster a flourishing sanctuary?</p>
-      <button class="btn-action" onclick="launchSim()">Commence Stewardship</button>
-    </div>
-  </section>
-
-  <!-- Game -->
-  <section id="screen-game" class="screen">
-    <div class="scenario-card">
-      <h2 id="title">Scenario</h2>
-      <p class="desc" id="description">Description goes here.</p>
-      <div class="choices" id="choiceContainer"></div>
-      
-      <div id="feedbackBox" class="feedback">
-        <h3 id="fbTitle">Assessment</h3>
-        <p id="fbContent" style="margin-top:10px"></p>
-        <button class="btn-action" id="nextBtn">Proceed to Next Phase</button>
+  <header class="site-header">
+    <div class="header-top">
+      <h1>The Vernal Estate</h1>
+      <div class="header-metrics">
+        <span class="stage-pill" id="headerStage">C1 Preparatory Lexicon</span>
+        <span id="numericScore" style="color: var(--gold);">Merit: 0</span>
       </div>
     </div>
-  </section>
-
-  <!-- Results -->
-  <section id="screen-final" class="screen">
-    <div class="final-stats">
-      <h2 id="finalTitle">Evaluation Complete</h2>
-      <p id="finalDesc" class="desc" style="margin-top:20px"></p>
-      <button class="btn-action" onclick="location.reload()">Reset Season</button>
+    <div class="garden-tracker" id="emojiLine" aria-label="Botanical Merit Tracker">
+      <span class="tracker-placeholder">Botanical specimens populate here as you earn Merit...</span>
     </div>
-  </section>
-</main>
+  </header>
 
-<script>
-const gardenEmojis = ["🌱", "🌿", "☘️", "🍀", "🍃", "🌸", "🌼", "🌻", "🌺", "🌹", "🌷", "🐝", "🦋", "🍄", "🌳", "🧤", "🧺", "🐦", "🍎", "🥕", "🍓"];
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
 
-const scenarios = {
-  "prep": {
-    title: "Phase I: Preliminary Preparations",
-    desc: "The frost is receding, yet the substrate remains dormant. What is your primary directive for the season's inception?",
-    choices: [
-      { text: "Sanitize your horticultural implements and organize the potting shed for optimal efficiency.", pts: 3, type: "good", fb: "Exemplary. Maintaining sterilized equipment mitigates the risk of pathogenic transmission throughout the garden beds." },
-      { text: "Immediate open-ground sowment of Lycopersicon (Tomato) seeds into the unconditioned soil.", pts: 0, type: "poor", fb: "A catastrophic error. The nocturnal temperatures will inevitably cause cellular rupture in such delicate seedlings." },
-      { text: "Procure an array of ephemeral ornamentals from a local purveyor for immediate aesthetic gratification.", pts: 1, type: "neutral", fb: "Aesthetic, yet superficial. You have neglected the foundational infrastructure required for long-term vitality." }
-    ],
-    next: "sowing"
-  },
-  "sowing": {
-    title: "Phase II: Seed Dissemination Strategy",
-    desc: "You possess a cache of Helianthus (Sunflower) seeds. Which methodology ensures maximum germination rates?",
-    choices: [
-      { text: "Cultivate them in controlled propagation trays on a south-facing windowsill.", pts: 3, type: "good", fb: "Astute. This methodology provides the thermal stability requisite for vigorous initial development." },
-      { text: "Indiscriminately scatter the seeds across the lawn and await naturalization.", pts: 0, type: "poor", fb: "Ineffective. Local avian populations have exploited your negligence, consuming the entirety of your potential harvest." },
-      { text: "Postpone all propagation activities for several weeks until the climate stabilizes further.", pts: 1, type: "neutral", fb: "Overly cautious. You risk truncating the maturation cycle, potentially preventing a full autumnal display." }
-    ],
-    next: "soil"
-  },
-  "soil": {
-    title: "Phase III: Substrate Fortification",
-    desc: "The soil requires nutrient replenishment to sustain intensive growth. What is your chosen additive?",
-    choices: [
-      { text: "Integrate organic compost and well-attenuated manure into the topsoil.", pts: 3, type: "good", fb: "Splendid. This enhances the soil structure and fosters a robust subterranean microbial ecosystem." },
-      { text: "Maintain the status quo, as the soil appears visually adequate.", pts: 1, type: "neutral", fb: "Suboptimal. The subsequent growth will likely manifest as stunted or chlorotic due to nutrient deficiencies." },
-      { text: "Saturate the area with concentrated synthetic herbicides to eradicate all competitors.", pts: -2, type: "poor", fb: "Regrettable. You have compromised the soil's biological integrity and likely decimated beneficial invertebrate populations." }
-    ],
-    next: "frost"
-  },
-  "frost": {
-    title: "Phase IV: Mitigating Nocturnal Cold Events",
-    desc: "A meteorological advisory predicts a localized frost event. How do you safeguard your vulnerable cultivars?",
-    choices: [
-      { text: "Insulate the specimens with horticultural fleece or permeable protective shrouds.", pts: 3, type: "good", fb: "Prudent. This thermal barrier prevents the formation of lethal ice crystals on tender foliage." },
-      { text: "Induce heavy irrigation with frigid water to lower the ground temperature further.", pts: 0, type: "poor", fb: "Counter-productive. You have exacerbated the thermal stress on the root systems, leading to probable necrosis." },
-      { text: "Disregard the forecast and allow the plants to acclimate naturally to the elements.", pts: -1, type: "poor", fb: "Negligent. Several prized specimens have succumbed to the frigid conditions, a loss that was entirely preventable." }
-    ],
-    next: "end"
-  }
-};
+  <main>
+    <!-- SCREEN 1: LANDING & OPTIONAL C1 LEXICON WARM-UP -->
+    <section id="screen-start" class="screen active">
+      <div class="scenario-card" style="text-align: center;">
+        <h2>Horticultural Mastery</h2>
+        <p class="desc">
+          The vernal equinox approaches. As the steward of this estate, your objective is to navigate the complexities of seasonal cultivation while maintaining ecological equilibrium. Across <strong>12 horticultural scenarios</strong> and <strong>2 acute ecological emergencies</strong>, your acumen—and your restraint—will determine whether this sanctuary flourishes or succumbs.
+        </p>
 
-let score = 0;
-let currentPath = "prep";
+        <div class="landing-rules">
+          <span class="rule-badge">🌿 12 Horticultural Scenarios</span>
+          <span class="rule-badge">🚨 2 Emergencies (Game Over Risk)</span>
+          <span class="rule-badge">🔀 4 Shuffled Directives per Phase</span>
+          <span class="rule-badge">🌱 +3 / +2 / +1 / -1 Merit Scale</span>
+        </div>
 
-function launchSim() {
-  document.getElementById('screen-start').classList.remove('active');
-  document.getElementById('screen-game').classList.add('active');
-  renderScenario();
-}
+        <button type="button" class="btn-action" id="startSimBtn">Commence Stewardship →</button>
 
-function updateScoring() {
-  document.getElementById('numericScore').innerText = `Merit: ${score}`;
-  const emojiLine = document.getElementById('emojiLine');
-  emojiLine.innerHTML = '';
-  
-  // Requirement: One emoji per extra point gained[cite: 2]
-  const displayCount = Math.max(0, score);
-  for(let i = 0; i < displayCount; i++) {
-    const span = document.createElement('span');
-    span.className = 'emoji-point';
-    // Cycle through emojis
-    span.innerText = gardenEmojis[i % gardenEmojis.length];
-    emojiLine.appendChild(span);
-  }
-}
+        <!-- OPTIONAL C1 LEXICON WARM-UP -->
+        <div class="warmup-panel">
+          <div class="warmup-header">
+            <h3>📖 Preparatory Botanical &amp; Ecological Lexicon (C1)</h3>
+            <span class="merit-bonus-tag" id="bonusStatusTag">Optional Warm-Up: +3 Bonus Merit</span>
+          </div>
+          <p class="warmup-sub">
+            <strong>Part I — Lexical Alignment:</strong> Select an advanced term on the left, then pair it with its precise definition on the right.
+          </p>
 
-function renderScenario() {
-  const data = scenarios[currentPath];
-  document.getElementById('title').innerText = data.title;
-  document.getElementById('description').innerText = data.desc;
-  document.getElementById('feedbackBox').style.display = 'none';
-  
-  const container = document.getElementById('choiceContainer');
-  container.innerHTML = '';
-  container.style.display = 'flex';
+          <div class="lexicon-grid">
+            <div class="term-col" id="lexTermCol"></div>
+            <div class="def-col" id="lexDefCol"></div>
+          </div>
+          <div class="warmup-msg" id="lexMatchMsg" aria-live="polite">Aligned: 0 / 8 terms</div>
 
-  data.choices.forEach(c => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.innerText = c.text;
-    btn.onclick = () => handleChoice(c);
-    container.appendChild(btn);
-  });
-}
+          <div class="cloze-box">
+            <h4>Part II — Contextual Precision (Select the most idiomatic C1 term):</h4>
+            <div id="clozeContainer"></div>
+            <div class="warmup-controls">
+              <button type="button" class="btn-subtle" id="verifyClozeBtn">Verify Contextual Usage ✓</button>
+              <button type="button" class="btn-subtle" id="resetLexBtn">Reset Lexicon ↺</button>
+            </div>
+            <div class="warmup-msg" id="clozeMsg" style="margin-top: 10px; margin-bottom: 0;" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-function handleChoice(choice) {
-  score += choice.pts;
-  updateScoring();
-  
-  document.getElementById('choiceContainer').style.display = 'none';
-  const fb = document.getElementById('feedbackBox');
-  fb.style.display = 'block';
-  fb.className = `feedback fb-${choice.type}`;
-  
-  document.getElementById('fbTitle').innerText = 
-    choice.type === "good" ? "Commendable Assessment" : 
-    choice.type === "neutral" ? "Adequate Assessment" : "Critical Oversight";
-    
-  document.getElementById('fbContent').innerText = choice.fb;
-  
-  document.getElementById('nextBtn').onclick = () => {
-    const nextPath = scenarios[currentPath].next;
-    if (nextPath === "end") {
-      showFinal();
-    } else {
-      currentPath = nextPath;
+    <!-- SCREEN 2: ACTIVE SIMULATION -->
+    <section id="screen-game" class="screen">
+      <div class="scenario-card" id="activeCard">
+        <div class="phase-meta">
+          <span class="phase-tag" id="phaseTag">Scenario 1 of 12</span>
+          <span style="font-size: 0.86rem; color: var(--muted); font-weight: 700;" id="domainLabel">Estate Stewardship</span>
+        </div>
+
+        <div class="emergency-banner" id="emergencyBanner">
+          <span>🚨</span>
+          <span>ECOLOGICAL EMERGENCY! Exercise utmost precision—a reckless directive (-1 Merit) precipitates an immediate GAME OVER!</span>
+        </div>
+
+        <h2 id="title">Phase I</h2>
+        <p class="desc" id="description"></p>
+        <div class="choices" id="choiceContainer"></div>
+
+        <div id="feedbackBox" class="feedback" aria-live="polite">
+          <h3 id="fbTitle">Assessment</h3>
+          <p id="fbContent" style="margin-top: 10px;"></p>
+          <div class="discussion-callout" id="fbDiscussion"></div>
+          <button type="button" class="btn-action btn-full" id="nextBtn">Proceed to Next Phase →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: GAME OVER -->
+    <section id="screen-gameover" class="screen">
+      <div class="scenario-card gameover-card">
+        <div class="phase-meta">
+          <span class="phase-tag emergency-tag">🚨 CRITICAL ECOLOGICAL COLLAPSE</span>
+        </div>
+        <h2 style="color: var(--red-soft);">Stewardship Terminated — Game Over</h2>
+        <div id="gameOverBody" style="line-height: 1.7; font-size: 1.06rem;"></div>
+        <button type="button" class="btn-action btn-full btn-danger" id="retryEmergencyBtn">Re-evaluate This Emergency ↺</button>
+        <button type="button" class="btn-action btn-full btn-secondary" id="restartFromOverBtn">Commence a New Vernal Cycle from Phase I</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: FINAL EVALUATION -->
+    <section id="screen-final" class="screen">
+      <div class="final-stats">
+        <h2 id="finalTitle">Evaluation Complete</h2>
+        <div class="merit-pills" id="finalPills"></div>
+        <p id="finalDesc" class="desc" style="margin-top: 16px;"></p>
+        <div class="coach-box" id="finalReflection"></div>
+        <button type="button" class="btn-action" id="resetSeasonBtn">Reset Season (New Shuffle) ↺</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. C1 LEXICON WARM-UP DATA & LOGIC
+    // ==========================================
+    const c1Lexicon = [
+      { id: "substrate", term: "substrate", def: "The underlying soil or medium in which roots anchor and draw nutrients." },
+      { id: "pathogenic", term: "pathogenic", def: "Capable of causing infectious disease in plants or soil organisms." },
+      { id: "attenuated", term: "attenuated", def: "Well-aged, mellowed, or reduced in harshness so it will not scorch roots." },
+      { id: "chlorotic", term: "chlorotic", def: "Exhibiting abnormal yellowing of foliage caused by chlorophyll or mineral deficiency." },
+      { id: "necrosis", term: "necrosis", def: "Localized death of living plant cells or tissue following frost or trauma." },
+      { id: "allelopathy", term: "allelopathy", def: "Biochemical suppression of neighboring weed growth by compounds released from a plant." },
+      { id: "senescent", term: "senescent", def: "Entering natural biological aging and decline at the end of a growth cycle." },
+      { id: "turgor", term: "turgor", def: "Internal cellular water pressure that keeps plant stems and leaves crisp and upright." }
+    ];
+
+    const c1ClozeItems = [
+      {
+        id: "cloze1",
+        before: "1. Applying raw, unaged manure burns tender roots; always incorporate thoroughly ",
+        answer: "attenuated",
+        after: " organic matter into the beds."
+      },
+      {
+        id: "cloze2",
+        before: "2. Leaves turning pale yellow between green veins have become ",
+        answer: "chlorotic",
+        after: " due to insufficient iron or nitrogen uptake."
+      },
+      {
+        id: "cloze3",
+        before: "3. Harvesting leafy crops at dawn preserves maximum cellular ",
+        answer: "turgor",
+        after: " before midday heat induces wilting."
+      },
+      {
+        id: "cloze4",
+        before: "4. Sterilizing pruning blades between specimens prevents ",
+        answer: "pathogenic",
+        after: " spores from spreading across the orchard."
+      }
+    ];
+
+    let selectedTerm = null;
+    let selectedDef = null;
+    let alignedTerms = new Set();
+    let clozeVerified = false;
+    let lexiconBonusGranted = false;
+
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function initLexiconWarmup() {
+      selectedTerm = null;
+      selectedDef = null;
+      alignedTerms = new Set();
+      clozeVerified = false;
+      lexiconBonusGranted = false;
+
+      const bonusTag = document.getElementById("bonusStatusTag");
+      bonusTag.textContent = "Optional Warm-Up: +3 Bonus Merit";
+      bonusTag.style.background = "";
+      bonusTag.style.color = "";
+
+      const termCol = document.getElementById("lexTermCol");
+      const defCol = document.getElementById("lexDefCol");
+      termCol.innerHTML = "";
+      defCol.innerHTML = "";
+
+      shuffleArray(c1Lexicon).forEach((entry) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lex-btn lex-term";
+        btn.dataset.id = entry.id;
+        btn.textContent = entry.term;
+        btn.addEventListener("click", () => handleTermClick(entry.id, btn));
+        termCol.appendChild(btn);
+      });
+
+      shuffleArray(c1Lexicon).forEach((entry) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lex-btn";
+        btn.dataset.id = entry.id;
+        btn.textContent = entry.def;
+        btn.addEventListener("click", () => handleDefClick(entry.id, btn));
+        defCol.appendChild(btn);
+      });
+
+      const matchMsg = document.getElementById("lexMatchMsg");
+      matchMsg.textContent = "Aligned: 0 / 8 terms";
+      matchMsg.style.color = "var(--green-dark)";
+
+      const clozeContainer = document.getElementById("clozeContainer");
+      clozeContainer.innerHTML = "";
+      const options = c1Lexicon.map((e) => e.term);
+
+      c1ClozeItems.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "cloze-row";
+
+        const pre = document.createElement("span");
+        pre.textContent = item.before;
+
+        const sel = document.createElement("select");
+        sel.className = "cloze-select";
+        sel.id = item.id;
+        sel.setAttribute("aria-label", "Select C1 botanical term");
+
+        const opt0 = document.createElement("option");
+        opt0.value = "";
+        opt0.textContent = "-- select term --";
+        sel.appendChild(opt0);
+
+        options.forEach((term) => {
+          const opt = document.createElement("option");
+          opt.value = term;
+          opt.textContent = term;
+          sel.appendChild(opt);
+        });
+
+        sel.addEventListener("change", () => sel.classList.remove("correct", "incorrect"));
+
+        const post = document.createElement("span");
+        post.textContent = item.after;
+
+        row.appendChild(pre);
+        row.appendChild(sel);
+        row.appendChild(post);
+        clozeContainer.appendChild(row);
+      });
+
+      document.getElementById("clozeMsg").textContent = "";
+    }
+
+    function handleTermClick(id, btn) {
+      if (alignedTerms.has(id)) return;
+      document.querySelectorAll(".lex-term").forEach((el) => el.classList.remove("selected"));
+      selectedTerm = id;
+      btn.classList.add("selected");
+      checkLexiconPair();
+    }
+
+    function handleDefClick(id, btn) {
+      if (alignedTerms.has(id)) return;
+      document.querySelectorAll(".def-col .lex-btn").forEach((el) => el.classList.remove("selected"));
+      selectedDef = id;
+      btn.classList.add("selected");
+      checkLexiconPair();
+    }
+
+    function checkLexiconPair() {
+      if (!selectedTerm || !selectedDef) return;
+
+      const tBtn = document.querySelector(`.lex-term[data-id="${selectedTerm}"]`);
+      const dBtn = document.querySelector(`.def-col .lex-btn[data-id="${selectedDef}"]`);
+      const msg = document.getElementById("lexMatchMsg");
+
+      if (selectedTerm === selectedDef) {
+        alignedTerms.add(selectedTerm);
+        tBtn.classList.remove("selected");
+        dBtn.classList.remove("selected");
+        tBtn.classList.add("matched");
+        dBtn.classList.add("matched");
+        tBtn.disabled = true;
+        dBtn.disabled = true;
+
+        msg.style.color = "var(--green-dark)";
+        msg.textContent =
+          alignedTerms.size === c1Lexicon.length
+            ? "All 8 C1 terms aligned. Complete Part II below to claim your +3 Bonus Merit."
+            : `Precise match. Aligned: ${alignedTerms.size} / 8 terms`;
+      } else {
+        tBtn.classList.add("wrong");
+        dBtn.classList.add("wrong");
+        msg.style.color = "var(--red-soft)";
+        msg.textContent = "Inaccurate pairing—re-examine the botanical definition and try again.";
+
+        setTimeout(() => {
+          tBtn.classList.remove("selected", "wrong");
+          dBtn.classList.remove("selected", "wrong");
+        }, 550);
+      }
+
+      selectedTerm = null;
+      selectedDef = null;
+      evaluateWarmupBonus();
+    }
+
+    function verifyClozeResponses() {
+      let correct = 0;
+      c1ClozeItems.forEach((item) => {
+        const sel = document.getElementById(item.id);
+        if (sel.value === item.answer) {
+          sel.classList.remove("incorrect");
+          sel.classList.add("correct");
+          correct += 1;
+        } else {
+          sel.classList.remove("correct");
+          sel.classList.add("incorrect");
+        }
+      });
+
+      const clozeMsg = document.getElementById("clozeMsg");
+      if (correct === c1ClozeItems.length) {
+        clozeVerified = true;
+        clozeMsg.style.color = "var(--green-dark)";
+        clozeMsg.textContent = "Exemplary lexical precision across all four contexts.";
+      } else {
+        clozeVerified = false;
+        clozeMsg.style.color = "var(--red-soft)";
+        clozeMsg.textContent = `${correct} of 4 accurate. Refine the highlighted selections and verify again.`;
+      }
+      evaluateWarmupBonus();
+    }
+
+    function evaluateWarmupBonus() {
+      if (alignedTerms.size === c1Lexicon.length && clozeVerified && !lexiconBonusGranted) {
+        lexiconBonusGranted = true;
+        const bonusTag = document.getElementById("bonusStatusTag");
+        bonusTag.textContent = "Lexicon Mastered: +3 Bonus Merit Secured";
+        bonusTag.style.background = "#e8f5e9";
+        bonusTag.style.color = "#1b5e20";
+      }
+    }
+
+    // ==========================================
+    // 2. SIMULATION SCENARIOS (12 SCENARIOS + 2 EMERGENCIES)
+    // ==========================================
+    const gardenEmojis = [
+      "🌱", "🌿", "☘️", "🍀", "🍃", "🌸", "🌼", "🌻", "🌺", "🌹",
+      "🌷", "🐝", "🦋", "🍄", "🌳", "🧤", "🧺", "🐦", "🍎", "🥕", "🍓"
+    ];
+
+    const simulationSteps = [
+      {
+        id: "prep",
+        tag: "Scenario 1 of 12",
+        domain: "Sanitation & Infrastructure",
+        isEmergency: false,
+        title: "Phase I: Preliminary Preparations",
+        desc: "The frost is receding, yet the substrate remains dormant. What is your primary directive for the season's inception?",
+        choices: [
+          {
+            text: "Sanitize your horticultural implements and organize the potting shed for optimal operational efficiency.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Maintaining sterilized equipment mitigates the risk of pathogenic transmission throughout the garden beds.",
+            discussion: "Why is sterilizing pruning shears and propagation trays at the start of spring considered non-negotiable in professional horticulture?"
+          },
+          {
+            text: "Conduct a systematic audit of drainage channels and repair cold-frame glazing before disturbing wet soil.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Protecting soil structure by staying off waterlogged beds while restoring infrastructure demonstrates sound foresight.",
+            discussion: "What structural damage occurs when heavy foot traffic compacts saturated early-spring soil?"
+          },
+          {
+            text: "Procure an array of ephemeral ornamentals from a local purveyor for immediate aesthetic gratification.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Aesthetic, yet somewhat superficial—you have neglected the foundational infrastructure required for long-term vitality.",
+            discussion: "How do experienced estate stewards balance immediate visual appeal with long-term ecological foundations?"
+          },
+          {
+            text: "Immediate open-ground sowment of tender Lycopersicon (tomato) seeds into cold, unconditioned soil.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Nocturnal sub-zero temperatures will inevitably induce cellular rupture in such premature, frost-tender seedlings.",
+            discussion: "What distinguishes frost-hardy crops (such as broad beans or kale) from frost-tender heat-lovers like Lycopersicon?"
+          }
+        ]
+      },
+      {
+        id: "sowing",
+        tag: "Scenario 2 of 12",
+        domain: "Propagation Methodology",
+        isEmergency: false,
+        title: "Phase II: Seed Dissemination Strategy",
+        desc: "You possess a prized cache of Helianthus (sunflower) and heirloom seeds. Which methodology ensures maximum germination rates?",
+        choices: [
+          {
+            text: "Cultivate them in controlled, bottom-heated propagation trays on a south-facing windowsill with labeled cultivar tags.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). This methodology provides the thermal stability and record-keeping requisite for vigorous initial development.",
+            discussion: "How does consistent bottom warmth accelerate enzymatic activity inside a dormant seed?"
+          },
+          {
+            text: "Press compressed soil blocks for root-sensitive taproot varieties to eliminate transplant shock later.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Air-pruned soil blocks foster dense, fibrous root networks without plastic waste.",
+            discussion: "What is 'air-pruning' in soil-block propagation, and why does it prevent root circling?"
+          },
+          {
+            text: "Postpone all propagation activities for several weeks until ambient temperatures stabilize further.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Overly cautious—you risk truncating the maturation cycle, potentially forfeiting a full autumnal display.",
+            discussion: "How do gardeners calculate backward from the average last frost date when planning indoor sowing?"
+          },
+          {
+            text: "Indiscriminately scatter the seeds across uncultivated turf and await spontaneous naturalization.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Local avian populations and dense turf competition have exploited your negligence, consuming nearly the entire cache.",
+            discussion: "Why is seed-to-soil contact essential for reliable germination?"
+          }
+        ]
+      },
+      {
+        id: "soil",
+        tag: "Scenario 3 of 12",
+        domain: "Edaphology & Soil Chemistry",
+        isEmergency: false,
+        title: "Phase III: Substrate Fortification",
+        desc: "The substrate requires nutrient replenishment to sustain intensive vernal growth. What is your chosen soil-management strategy?",
+        choices: [
+          {
+            text: "Integrate mature organic compost and well-attenuated manure into the topsoil after conducting a pH assay.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Combining empirical pH testing with attenuated organic matter enhances soil structure and fosters a robust microbial ecosystem.",
+            discussion: "Why does soil pH determine whether plants can absorb minerals that are already physically present in the ground?"
+          },
+          {
+            text: "Broadfork the beds manually to relieve subsoil compaction without inverting delicate mycorrhizal fungi networks.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Minimum-tillage aeration preserves beneficial mycorrhizal hyphae while improving oxygen percolation.",
+            discussion: "How do mycorrhizal fungi exchange water and phosphorus for plant sugars in a symbiotic root network?"
+          },
+          {
+            text: "Maintain the status quo, as the substrate appears visually dark and adequate on the surface.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Suboptimal—subsequent growth may manifest as stunted or chlorotic once early mineral reserves are exhausted.",
+            discussion: "Why can visual inspection of topsoil be misleading regarding underlying nutrient depletion?"
+          },
+          {
+            text: "Saturate the entire estate with concentrated synthetic herbicides to eradicate all botanical competitors.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). You have compromised the soil's biological integrity and decimated beneficial earthworm and invertebrate populations.",
+            discussion: "What long-term consequences arise when broad-spectrum herbicides disrupt soil microbiome diversity?"
+          }
+        ]
+      },
+      {
+        id: "frost",
+        tag: "Scenario 4 of 12",
+        domain: "Microclimate Protection",
+        isEmergency: false,
+        title: "Phase IV: Mitigating Nocturnal Cold Events",
+        desc: "A meteorological advisory predicts a localized radiation frost tonight. How do you safeguard your vulnerable cultivars?",
+        choices: [
+          {
+            text: "Insulate specimens with breathable horticultural fleece over hoops and place water-filled thermal jugs inside cloches.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Permeable fleece traps rising terrestrial heat while thermal water mass slowly releases latent warmth through the night.",
+            discussion: "How does the high specific heat capacity of water moderate overnight temperatures inside a closed cloche?"
+          },
+          {
+            text: "Cover tender rows with permeable burlap shrouds before dusk and remove them promptly after sunrise.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Deploying covers before sunset captures daytime soil warmth and prevents radiant heat loss to a clear night sky.",
+            discussion: "Why are clear, windless spring nights far more prone to radiation frost than overcast, breezy nights?"
+          },
+          {
+            text: "Relocate only the most delicate potted specimens indoors and leave semi-hardy border plants exposed.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). You spared the container collection, though outer foliage on border perennials sustained minor tip burn.",
+            discussion: "What does 'hardening off' achieve physiologically inside plant leaf cuticles?"
+          },
+          {
+            text: "Induce heavy irrigation with frigid water at midnight to lower ambient leaf temperature further.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Counter-productive—you exacerbated thermal stress on the root systems, inducing cellular ice crystal formation and necrosis.",
+            discussion: "Why is evening watering on dry soil helpful before a mild frost, whereas spraying freezing water onto leaves at midnight is destructive?"
+          }
+        ]
+      },
+      {
+        id: "emergency_1",
+        tag: "🚨 EMERGENCY I OF II",
+        domain: "Acute Meteorological Crisis",
+        isEmergency: true,
+        title: "Emergency I: Severe Hailstorm & Sub-Zero Squall",
+        desc: "A violent late-spring squall sweeps across the valley, bringing golf-ball-sized hail and a sudden temperature plummet while prized cultivars are in tender early bud. Unprotected specimens face mechanical shredding and lethal freezing within minutes.",
+        choices: [
+          {
+            text: "Rapidly erect rigid cold-frame hoops draped with double-layered woven fleece and secure perimeter weights against wind uplift.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Emergency Averted (+3 Merit). Decisive crisis stewardship—rigid hoops absorb hail kinetic energy while anchored double fleece preserves geothermal warmth.",
+            discussion: "Why is a rigid structural frame essential during a hailstorm compared to laying thin fabric directly onto foliage?"
+          },
+          {
+            text: "Evacuate portable containers into the conservatory and invert weighted wooden crates and thick Hessian sacks over ground beds.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Emergency Averted (+2 Merit). Swift, resourceful improvisation—solid crates shield apical buds from hail impact while insulating the root zone.",
+            discussion: "What improvised estate materials provide both impact resistance against hail and thermal insulation?"
+          },
+          {
+            text: "Stake primary stems firmly, mound damp leaf mulch around root crowns, and tent heavy tarpaulins anchored with stones.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Emergency Averted (+1 Merit). Your rapid intervention preserved the core rootstock, though you must remove impermeable tarpaulins immediately at dawn.",
+            discussion: "Why must non-breathable plastic tarpaulins be removed early the next morning once sunlight returns?"
+          },
+          {
+            text: "Leave the estate entirely unattended to 'test evolutionary resilience' while running high-pressure cold sprinklers during the squall.",
+            pts: -1,
+            tier: "critical",
+            fb: "Catastrophic Loss (-1 Merit). Unshielded stems were shredded by hailstones and encased in heavy ice under freezing gusts—precipitating total crop necrosis across the estate.",
+            discussion: "How does combining mechanical hail trauma with sub-zero ice encasement accelerate irreversible tissue death?"
+          }
+        ]
+      },
+      {
+        id: "irrigation",
+        tag: "Scenario 5 of 12",
+        domain: "Hydrological Equilibrium",
+        isEmergency: false,
+        title: "Phase V: Precision Irrigation & Moisture Conservation",
+        desc: "As vernal warmth intensifies, evapotranspiration rises across the estate. How do you regulate hydrological equilibrium?",
+        choices: [
+          {
+            text: "Install sub-surface drip irrigation governed by soil moisture tensiometers beneath a 6 cm layer of composted bark mulch.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Data-informed drip delivery eliminates foliar wetness and evaporation loss while encouraging deep root architecture.",
+            discussion: "How do soil moisture tensiometers prevent both chronic under-watering and anaerobic waterlogging?"
+          },
+          {
+            text: "Conduct deep, infrequent root-zone soakings at dawn so foliage dries rapidly in morning sunlight.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Deep morning irrigation trains roots downward toward cooler subsoil reserves and deters fungal spore germination.",
+            discussion: "Why does shallow, frequent sprinkling produce weak, surface-rooted plants vulnerable to midday heat?"
+          },
+          {
+            text: "Water beds manually each morning using a calibrated watering rose.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Attentive care, though unmulched soil surfaces will lose significant moisture on breezy afternoons.",
+            discussion: "How does organic mulch moderate daily fluctuations in soil temperature as well as moisture?"
+          },
+          {
+            text: "Operate overhead oscillating sprinklers at solar noon every afternoon regardless of soil moisture.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Over half the water evaporated mid-air, while persistent afternoon leaf wetness invited powdery mildew.",
+            discussion: "Why does overhead irrigation at midday represent both an ecological waste and a pathological risk?"
+          }
+        ]
+      },
+      {
+        id: "pruning",
+        tag: "Scenario 6 of 12",
+        domain: "Arboriculture & Canopy Dynamics",
+        isEmergency: false,
+        title: "Phase VI: Canopy Management & Structural Pruning",
+        desc: "Vigorous vegetative growth has produced dense, overlapping foliage on your fruiting shrubs and indeterminate vines. How do you manage the canopy?",
+        choices: [
+          {
+            text: "Execute selective thinning cuts with sterilized bypass pruners to open the interior canopy to light and laminar airflow.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Opening the canopy accelerates foliar drying, optimizes photosynthesis on fruiting wood, and reduces fungal pressure.",
+            discussion: "What is the physiological difference between a 'thinning cut' (removing a branch at its origin) and a 'heading cut'?"
+          },
+          {
+            text: "Pinch apical meristems on young herbs and bush ornamentals to stimulate compact lateral branching.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Removing apical dominance redirects auxins into axillary buds, doubling flowering and culinary yields.",
+            discussion: "How does the plant hormone auxin regulate 'apical dominance' in growing shoots?"
+          },
+          {
+            text: "Remove only visibly yellowed basal leaves and deadhead spent blossoms.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Tidy maintenance, though denser interior branches remain somewhat shaded and humid.",
+            discussion: "Why are basal leaves closest to the soil most susceptible to splash-borne fungal spores?"
+          },
+          {
+            text: "Shear off half of every shrub indiscriminately during a warm, humid rainstorm using dull anvil shears.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Crushed woody tissue exposed to warm rain creates ideal entry portals for bacterial canker and silver-leaf fungus.",
+            discussion: "Why are bypass pruners preferred over anvil pruners for live green wood?"
+          }
+        ]
+      },
+      {
+        id: "pollinators",
+        tag: "Scenario 7 of 12",
+        domain: "Entomology & Biodiversity",
+        isEmergency: false,
+        title: "Phase VII: Ecological Symbiosis & Pollinator Corridors",
+        desc: "Blossoms are unfurling across the orchard and borders. How do you cultivate a self-regulating ecosystem of pollinators and natural predators?",
+        choices: [
+          {
+            text: "Establish sequential nectar corridors with umbellifers (dill, fennel) and borage alongside pebble-lined hydration basins.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Umbellifer blooms sustain predatory hoverflies and parasitic wasps, while pebble basins allow bees to drink safely.",
+            discussion: "Why do tiny predatory insects like parasitic wasps require shallow, flat-topped flowers (umbellifers) rather than deep tubular blooms?"
+          },
+          {
+            text: "Install south-facing solitary-bee nesting blocks and retain a small undisturbed brush pile for overwintering beetles.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Ground beetles and solitary mason bees provide tireless biological pest control and high-efficiency pollination.",
+            discussion: "Why are solitary mason bees often far more effective pollinators per flower visit than honeybees?"
+          },
+          {
+            text: "Leave a naturalized margin of white clover unmown along the orchard perimeter.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Clover fixes atmospheric nitrogen while nourishing foraging bumblebees at zero operational cost.",
+            discussion: "How do rhizobia bacteria inside clover root nodules convert atmospheric nitrogen into plant-available nutrients?"
+          },
+          {
+            text: "Deploy a broad-spectrum synthetic pyrethroid fogger across the estate before hosting a garden reception.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Broad-spectrum neurotoxins obliterated native bees, lacewings, and ladybirds, triggering a secondary pest surge.",
+            discussion: "What is 'secondary pest resurgence' after broad-spectrum insecticides eliminate natural predators?"
+          }
+        ]
+      },
+      {
+        id: "diplomacy",
+        tag: "Scenario 8 of 12",
+        domain: "Estate Diplomacy & Stewardship",
+        isEmergency: false,
+        title: "Phase VIII: Boundary Diplomacy & Overhanging Canopy",
+        desc: "Your neighbor's mature Salix (willow) has extended heavy boughs across your southern boundary wall, casting deep shade over your conservatory beds. How do you address this?",
+        choices: [
+          {
+            text: "Invite your neighbor for tea, commend the specimen's maturity, and propose a shared certified arborist crown-reduction—offering heirloom fruit in reciprocity.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Diplomatic finesse—affirming esteem first, hedging requests tactfully, and offering reciprocity preserves enduring goodwill.",
+            discussion: "Which linguistic hedging strategies ('I was wondering whether...', 'Would you be amenable to...') soften delicate boundary negotiations in C1 English?"
+          },
+          {
+            text: "Send a courteous note proposing a mutually convenient Saturday to prune the encroaching boughs cleanly with full debris removal.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Transparent, considerate, and proactive—assuming responsibility for cleanup removes friction.",
+            discussion: "Why is prior consultation courteous even where property law permits trimming overhanging branches back to the boundary?"
+          },
+          {
+            text: "Reconfigure the shaded border with woodland understorey perennials (Hosta, Astilbe, ferns) without raising the matter.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Harmonious ecological adaptation, though your sun-loving conservatory crops lose valuable afternoon irradiance.",
+            discussion: "When is ecological adaptation preferable to interpersonal negotiation?"
+          },
+          {
+            text: "Unilaterally sever major structural limbs without notice and deposit the timber across your neighbor's carriageway.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Reckless lopping damages tree health and precipitates bitter boundary hostility.",
+            discussion: "How can unilateral boundary actions escalate minor horticultural issues into enduring legal disputes?"
+          }
+        ]
+      },
+      {
+        id: "emergency_2",
+        tag: "🚨 EMERGENCY II OF II",
+        domain: "Acute Pathological & Pest Outbreak",
+        isEmergency: true,
+        title: "Emergency II: Virulent Fungal Blight & Sap-Sucking Aphid Surge",
+        desc: "Following four days of stagnant coastal humidity, virulent Phytophthora blight lesions have erupted across lower foliage while dense colonies of sap-sucking aphids encrust apical shoots. Without decisive intervention, the entire estate will collapse within 48 hours.",
+        choices: [
+          {
+            text: "Excise and bag all blighted foliage for off-site disposal, sterilize shears in 70% ethanol between cuts, and release predatory ladybirds and lacewing larvae at dusk.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Emergency Averted (+3 Merit). Textbook Integrated Pest Management—removing inoculum sources, preventing tool-borne transmission, and deploying nocturnal biological predators saves the estate.",
+            discussion: "Why must Phytophthora-infected foliage never be placed into a standard cool backyard compost heap?"
+          },
+          {
+            text: "Strip infected leaves promptly, thin dense stems for rapid airflow, and apply potassium-bicarbonate and cold-pressed neem oil at twilight.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Emergency Averted (+2 Merit). Twilight application protects foraging bees while disrupting fungal spore germination and suffocating soft-bodied aphids.",
+            discussion: "How does altering leaf-surface pH with potassium bicarbonate inhibit fungal spore germination?"
+          },
+          {
+            text: "Isolate affected specimens, prune crowded interior growth, and dislodge aphid colonies with a calibrated morning water spray.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Emergency Averted (+1 Merit). Prompt mechanical intervention slowed the outbreak, though vigilant daily inspection will be required over the coming week.",
+            discussion: "Why do wingless aphids struggle to recolonize upper stems once dislodged onto mulched soil?"
+          },
+          {
+            text: "Drench every blooming bed at solar noon with an unselective systemic organophosphate insecticide and compost the blighted leaves.",
+            pts: -1,
+            tier: "critical",
+            fb: "Catastrophic Loss (-1 Merit). Midday systemic poison wiped out estate pollinators, burned sun-exposed leaves, and contaminated your compost heap with persistent blight spores.",
+            discussion: "Why do systemic insecticides absorbed into pollen and nectar pose long-term threats to bee colonies?"
+          }
+        ]
+      },
+      {
+        id: "drought",
+        tag: "Scenario 9 of 12",
+        domain: "Aridity & Resource Resilience",
+        isEmergency: false,
+        title: "Phase IX: Prolonged Summer Drought & Water Rationing",
+        desc: "An extended midsummer anticyclone brings three weeks of arid heat, prompting municipal water rationing. How do you sustain estate vitality?",
+        choices: [
+          {
+            text: "Draw from rainwater-harvesting cisterns, erect breathable 40% shade cloth over vulnerable beds, and replenish organic mulch.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Stored rainwater grants autonomy during rationing, while shade cloth lowers canopy temperatures and prevents blossom drop.",
+            discussion: "How does reducing leaf temperature during a heatwave prevent stomatal closure and blossom drop?"
+          },
+          {
+            text: "Recycle cooled, unsalted domestic greywater at dawn directly into sunken clay olla pots beside deep-rooted crops.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Unglazed clay ollas seep moisture slowly through soil tension directly to root hairs with virtually zero evaporation.",
+            discussion: "How do ancient unglazed clay 'olla' irrigation vessels regulate water release automatically?"
+          },
+          {
+            text: "Cluster containerized specimens tightly in dappled afternoon shade to create a humid microclimate.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Mutual shading reduces pot-wall heating and curbs collective transpiration.",
+            discussion: "Why do dark-colored plastic containers overheat roots much faster than light-colored or porous pots?"
+          },
+          {
+            text: "Defy municipal rationing ordinances by running continuous turf sprinklers throughout the afternoon.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Reckless water consumption incurred a civic citation and squandered limited reserves.",
+            discussion: "Why do turf lawns require disproportionately more water than deep-rooted perennial borders?"
+          }
+        ]
+      },
+      {
+        id: "weeds",
+        tag: "Scenario 10 of 12",
+        domain: "Allelopathy & Flora Suppression",
+        isEmergency: false,
+        title: "Phase X: Invasive Flora & Perennial Weed Suppression",
+        desc: "Warm late-summer conditions have spurred deep-rooted perennial weeds (Taraxacum, Elymus repens) competing for subterranean moisture. What is your strategy?",
+        choices: [
+          {
+            text: "Extract intact taproots manually while soil is moist after dawn watering, then apply overlapping cardboard sheet-mulch topped with woodchips.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Removing intact taproots prevents vegetative regeneration, while light-excluding sheet mulch decomposes into rich humus.",
+            discussion: "Why can leaving even a 2 cm fragment of perennial taproot in the soil result in rapid regrowth?"
+          },
+          {
+            text: "Sow dense living green-manure groundcovers (buckwheat or phacelia) in fallow gaps to suppress weeds via shade and allelopathy.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Fast-germinating buckwheat outcompetes weed seedlings while mining insoluble soil phosphorus.",
+            discussion: "How do allelopathic cover crops inhibit the germination of competing weed seeds naturally?"
+          },
+          {
+            text: "Use a sharp oscillating stirrup hoe just beneath the soil crust on a dry, breezy morning.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Shallow scuffling severs annual weed seedlings cleanly without bringing buried dormant seeds to the light.",
+            discussion: "Why does deep digging often trigger a fresh wave of weed germination?"
+          },
+          {
+            text: "Allow weeds to mature into fluffy seed heads, then strim (weed-whack) them across every cultivated bed.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Strimming mature seed heads dispersed thousands of viable seeds across your estate's seed bank.",
+            discussion: "How long can dormant weed seeds remain viable beneath the soil surface?"
+          }
+        ]
+      },
+      {
+        id: "propagation",
+        tag: "Scenario 11 of 12",
+        domain: "Germplasm & Harvest Stewardship",
+        isEmergency: false,
+        title: "Phase XI: Peak Harvest & Heirloom Germplasm Preservation",
+        desc: "Late summer yields an abundance of ripe heirloom produce, aromatic foliage, and mature seed pods. How do you steward this harvest?",
+        choices: [
+          {
+            text: "Harvest at dawn for peak cellular turgor, and isolate, ferment/dry, and catalog open-pollinated seeds from your most resilient specimens.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Selective seed saving preserves epigenetic adaptations to your estate's exact microclimate for future generations.",
+            discussion: "Why do tomato and cucumber seeds benefit from brief natural fermentation before drying and storage?"
+          },
+          {
+            text: "Preserve surplus crops via lacto-fermentation, dehydration, and cold-infused herbal vinegars in sterilized glass vessels.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Artisanal preservation eliminates post-harvest spoilage and extends seasonal nutrition through winter.",
+            discussion: "How does lacto-fermentation preserve vegetables safely while enhancing probiotic nutrition?"
+          },
+          {
+            text: "Host an estate harvest exchange with regional growers to barter surplus cultivars.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Community barter diversifies your larder and strengthens regional horticultural networks.",
+            discussion: "How do community seed and harvest exchanges preserve agricultural biodiversity?"
+          },
+          {
+            text: "Leave senescent, overripe fruit rotting on the vines until wasps and fungal rot proliferate across the beds.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Unharvested rotting fruit attracts pests and signals plants to cease reproductive flowering.",
+            discussion: "What hormonal signal causes annual plants to stop producing new flowers once their earliest fruits ripen fully?"
+          }
+        ]
+      },
+      {
+        id: "winterization",
+        tag: "Scenario 12 of 12",
+        domain: "Vernal Cycle Closure",
+        isEmergency: false,
+        title: "Phase XII: Autumnal Closure & Soil Regeneration",
+        desc: "As autumn equinox approaches, the growing cycle concludes. How do you prepare the estate for winter dormancy and next spring's renewal?",
+        choices: [
+          {
+            text: "Donate surplus produce to local food banks, sow nitrogen-fixing Trifolium (clover) cover crops, and leave hollow perennial stems standing for overwintering insects.",
+            pts: 3,
+            tier: "exemplary",
+            fb: "Exemplary (+3 Merit). Civic generosity, biological nitrogen fixation, and overwintering insect habitat represent the pinnacle of ecological stewardship.",
+            discussion: "Why do ecologists recommend waiting until late spring to cut down hollow perennial stems?"
+          },
+          {
+            text: "Blanket cleared beds beneath shredded autumn leaf mold and compost all healthy, disease-free crop residues.",
+            pts: 2,
+            tier: "proficient",
+            fb: "Proficient (+2 Merit). Fungal-rich leaf mold insulates soil life against winter freezes and prevents nutrient leaching.",
+            discussion: "Why is fungal-dominated leaf mold especially beneficial for perennial borders and woodland shrubs?"
+          },
+          {
+            text: "Clean and oil all hand tools, drain outdoor irrigation lines before frost, and tidy the potting shed.",
+            pts: 1,
+            tier: "adequate",
+            fb: "Adequate (+1 Merit). Diligent equipment maintenance prevents burst pipes and rust, though bare soil beds still crave organic cover.",
+            discussion: "What happens if water remains trapped inside outdoor pipes or terracotta pots during a hard winter freeze?"
+          },
+          {
+            text: "Abandon the estate with diseased debris intact and leave bare soil exposed to winter wind and rain erosion.",
+            pts: -1,
+            tier: "critical",
+            fb: "Critical Oversight (-1 Merit). Overwintering pathogens remain sheltered in debris while winter storms strip away fertile topsoil.",
+            discussion: "How does winter cover cropping prevent nitrate leaching into groundwater?"
+          }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. SIMULATION ENGINE & STATE MANAGEMENT
+    // ==========================================
+    let score = 0;
+    let currentIndex = 0;
+    let stepResolved = false;
+    let scenariosCleared = 0;
+    let emergenciesSurvived = 0;
+    let preEmergencyState = null;
+
+    // DOM Elements
+    const headerStage = document.getElementById("headerStage");
+    const numericScore = document.getElementById("numericScore");
+    const emojiLine = document.getElementById("emojiLine");
+    const progressFill = document.getElementById("progressFill");
+
+    const screenStart = document.getElementById("screen-start");
+    const screenGame = document.getElementById("screen-game");
+    const screenGameOver = document.getElementById("screen-gameover");
+    const screenFinal = document.getElementById("screen-final");
+
+    const activeCard = document.getElementById("activeCard");
+    const phaseTag = document.getElementById("phaseTag");
+    const domainLabel = document.getElementById("domainLabel");
+    const emergencyBanner = document.getElementById("emergencyBanner");
+    const titleEl = document.getElementById("title");
+    const descEl = document.getElementById("description");
+    const choiceContainer = document.getElementById("choiceContainer");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const fbTitle = document.getElementById("fbTitle");
+    const fbContent = document.getElementById("fbContent");
+    const fbDiscussion = document.getElementById("fbDiscussion");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function showOnlyScreen(screenEl) {
+      [screenStart, screenGame, screenGameOver, screenFinal].forEach((s) => s.classList.remove("active"));
+      screenEl.classList.add("active");
+    }
+
+    function updateScoringDisplay() {
+      numericScore.textContent = `Merit: ${score}`;
+      emojiLine.innerHTML = "";
+
+      const displayCount = Math.max(0, score);
+      if (displayCount === 0) {
+        const placeholder = document.createElement("span");
+        placeholder.className = "tracker-placeholder";
+        placeholder.textContent = "Botanical specimens populate here as you earn Merit...";
+        emojiLine.appendChild(placeholder);
+        return;
+      }
+
+      for (let i = 0; i < displayCount; i++) {
+        const span = document.createElement("span");
+        span.className = "emoji-point";
+        span.textContent = gardenEmojis[i % gardenEmojis.length];
+        emojiLine.appendChild(span);
+      }
+    }
+
+    function updateProgressBar(completedCount, labelText) {
+      headerStage.textContent = labelText;
+      const pct = Math.min(100, Math.max(0, Math.round((completedCount / simulationSteps.length) * 100)));
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function launchSim() {
+      score = lexiconBonusGranted ? 3 : 0;
+      currentIndex = 0;
+      stepResolved = false;
+      scenariosCleared = 0;
+      emergenciesSurvived = 0;
+      preEmergencyState = null;
+
+      updateScoringDisplay();
+      showOnlyScreen(screenGame);
       renderScenario();
     }
-  };
-}
 
-function showFinal() {
-  document.getElementById('screen-game').classList.remove('active');
-  document.getElementById('screen-final').classList.add('active');
-  
-  let resultText = "";
-  if (score >= 10) {
-    resultText = "Your stewardship has been exemplary. The estate is a testament to your horticultural sophistication and ecological foresight.";
-  } else if (score >= 5) {
-    resultText = "An adequate performance. While the garden persists, a more rigorous adherence to foundational principles would yield superior results.";
-  } else {
-    resultText = "The season has been fraught with mismanagement. Extensive remedial study of plant physiology is recommended before the next vernal cycle.";
-  }
-  
-  document.getElementById('finalDesc').innerText = resultText;
-}
-</script>
+    function renderScenario() {
+      if (currentIndex >= simulationSteps.length) {
+        showFinal();
+        return;
+      }
+
+      const data = simulationSteps[currentIndex];
+      stepResolved = false;
+
+      if (data.isEmergency) {
+        preEmergencyState = {
+          index: currentIndex,
+          score: score,
+          scenariosCleared: scenariosCleared,
+          emergenciesSurvived: emergenciesSurvived
+        };
+        activeCard.classList.add("emergency-card");
+        phaseTag.classList.add("emergency-tag");
+        emergencyBanner.style.display = "flex";
+      } else {
+        activeCard.classList.remove("emergency-card");
+        phaseTag.classList.remove("emergency-tag");
+        emergencyBanner.style.display = "none";
+      }
+
+      phaseTag.textContent = data.tag;
+      domainLabel.textContent = data.domain;
+      titleEl.textContent = data.title;
+      descEl.textContent = data.desc;
+      updateProgressBar(currentIndex, data.tag);
+
+      feedbackBox.style.display = "none";
+      choiceContainer.innerHTML = "";
+
+      const shuffledChoices = shuffleArray(data.choices);
+
+      shuffledChoices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.addEventListener("click", () => handleChoice(choice, btn, data));
+        choiceContainer.appendChild(btn);
+      });
+
+      activeCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function handleChoice(choice, clickedBtn, stepData) {
+      if (stepResolved || clickedBtn.disabled) return;
+      stepResolved = true;
+
+      score += choice.pts;
+      updateScoringDisplay();
+
+      const allButtons = choiceContainer.querySelectorAll(".choice-btn");
+      allButtons.forEach((b) => {
+        b.disabled = true;
+      });
+      clickedBtn.classList.add("chosen");
+
+      // Check Emergency Game Over condition (-1 Merit during an Emergency)
+      if (stepData.isEmergency && choice.pts < 0) {
+        updateProgressBar(currentIndex + 1, "Stewardship Terminated");
+        triggerGameOver(choice, stepData);
+        return;
+      }
+
+      if (stepData.isEmergency) {
+        emergenciesSurvived += 1;
+      } else {
+        scenariosCleared += 1;
+      }
+
+      updateProgressBar(currentIndex + 1, stepData.tag);
+
+      feedbackBox.className = `feedback fb-${choice.tier}`;
+      feedbackBox.style.display = "block";
+
+      const headings = {
+        exemplary: "Exemplary Assessment (+3 Merit)",
+        proficient: "Proficient Assessment (+2 Merit)",
+        adequate: "Adequate Assessment (+1 Merit)",
+        critical: "Critical Oversight (-1 Merit)"
+      };
+      fbTitle.textContent = headings[choice.tier] || "Assessment";
+      fbContent.textContent = choice.fb;
+      fbDiscussion.innerHTML = `<strong>C1 Seminar Reflection:</strong> ${choice.discussion}`;
+
+      nextBtn.textContent =
+        currentIndex === simulationSteps.length - 1
+          ? "Proceed to Final Estate Evaluation →"
+          : "Proceed to Next Phase →";
+
+      feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function triggerGameOver(choice, stepData) {
+      showOnlyScreen(screenGameOver);
+      const body = document.getElementById("gameOverBody");
+      body.innerHTML = `
+        <h3 style="margin-bottom: 10px; color: var(--red-soft);">${stepData.title}</h3>
+        <p style="margin-bottom: 14px;">${choice.fb}</p>
+        <div class="coach-box">
+          <strong>Steward Mentor's Encouragement:</strong> Even seasoned estate stewards face unforgiving ecological variables when weather or pathogens strike abruptly. Treating this setback as diagnostic insight strengthens both your horticultural judgment and your command of precise C1 English. Review the botanical mechanism above, discuss alternative interventions with your peers, and re-evaluate this emergency.
+        </div>
+        <div class="merit-pills" style="justify-content: flex-start;">
+          <span class="merit-pill">Current Merit: ${score}</span>
+          <span class="merit-pill">Phases Completed: ${scenariosCleared} / 12</span>
+        </div>
+      `;
+    }
+
+    function retryEmergency() {
+      if (!preEmergencyState) {
+        resetSeason();
+        return;
+      }
+      currentIndex = preEmergencyState.index;
+      score = preEmergencyState.score;
+      scenariosCleared = preEmergencyState.scenariosCleared;
+      emergenciesSurvived = preEmergencyState.emergenciesSurvived;
+
+      updateScoringDisplay();
+      showOnlyScreen(screenGame);
+      renderScenario();
+    }
+
+    function proceedNext() {
+      if (!stepResolved) return;
+      currentIndex += 1;
+      if (currentIndex >= simulationSteps.length) {
+        showFinal();
+      } else {
+        renderScenario();
+      }
+    }
+
+    function showFinal() {
+      showOnlyScreen(screenFinal);
+      updateProgressBar(simulationSteps.length, "Evaluation Complete");
+
+      const maxStandard = simulationSteps.length * 3; // 42
+      let titleText = "";
+      let resultText = "";
+
+      if (score >= 36) {
+        titleText = "Distinguished Master of Ecological Stewardship";
+        resultText =
+          "Your stewardship has been exemplary. Across twelve complex phases and two acute crises, you demonstrated rigorous botanical acumen, diplomatic poise, and unwavering commitment to ecological equilibrium. The Vernal Estate stands as a thriving sanctuary.";
+      } else if (score >= 24) {
+        titleText = "Proficient Steward of The Vernal Estate";
+        resultText =
+          "A commendable and resilient performance. You navigated climatic volatility, pathological outbreaks, and boundary diplomacy with sound judgment. Refining a few preventive organic protocols will elevate your estate to masterwork status.";
+      } else if (score >= 12) {
+        titleText = "Developing Cultivator — Season Sustained";
+        resultText =
+          "Well done completing all twelve phases and surviving both emergencies. While the sanctuary persists, deeper attention to soil microbiology, microclimate insulation, and Integrated Pest Management will yield superior harvests next cycle.";
+      } else {
+        titleText = "Resilient Apprentice — Cycle Completed";
+        resultText =
+          "You persevered through every phase and emergency of the vernal cycle—an essential first milestone. Revisit the C1 botanical lexicon and experiment with more proactive, ecologically balanced interventions in your next season.";
+      }
+
+      document.getElementById("finalTitle").textContent = titleText;
+      document.getElementById("finalDesc").textContent = resultText;
+
+      document.getElementById("finalPills").innerHTML = `
+        <span class="merit-pill">Total Merit: ${score} / ${maxStandard}${lexiconBonusGranted ? " (+3 Lexicon Bonus included)" : ""}</span>
+        <span class="merit-pill">Scenarios Completed: ${scenariosCleared} / 12</span>
+        <span class="merit-pill">Emergencies Averted: ${emergenciesSurvived} / 2</span>
+      `;
+
+      document.getElementById("finalReflection").innerHTML = `
+        <strong>C1 Capstone Seminar Prompt:</strong> Which horticultural intervention required the most nuanced balance between immediate intervention and long-term ecological restraint, and which C1 terms from this simulation would you incorporate into an academic or professional discussion on sustainability?
+      `;
+    }
+
+    function resetSeason() {
+      score = 0;
+      currentIndex = 0;
+      stepResolved = false;
+      scenariosCleared = 0;
+      emergenciesSurvived = 0;
+      preEmergencyState = null;
+
+      initLexiconWarmup();
+      updateScoringDisplay();
+      updateProgressBar(0, "C1 Preparatory Lexicon");
+      showOnlyScreen(screenStart);
+    }
+
+    // Event Listeners
+    document.getElementById("startSimBtn").addEventListener("click", launchSim);
+    nextBtn.addEventListener("click", proceedNext);
+    document.getElementById("retryEmergencyBtn").addEventListener("click", retryEmergency);
+    document.getElementById("restartFromOverBtn").addEventListener("click", resetSeason);
+    document.getElementById("resetSeasonBtn").addEventListener("click", resetSeason);
+    document.getElementById("verifyClozeBtn").addEventListener("click", verifyClozeResponses);
+    document.getElementById("resetLexBtn").addEventListener("click", initLexiconWarmup);
+
+    // Initialize C1 Lexicon Warm-Up on load
+    initLexiconWarmup();
+  </script>
 </body>
 </html>

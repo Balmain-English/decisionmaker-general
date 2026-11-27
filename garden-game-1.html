@@ -1,291 +1,2100 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Simple Garden Game — A2 Level</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --green-dark: #2d5a27;
-    --green-mid: #4a7c44;
-    --green-light: #8fbc8f;
-    --danger: #c0392b;
-    --gold: #b08d2d;
-    --text: #2c3e50;
-    --bg: #f4f7f6;
-  }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Garden Journey — B1 English Decision & Survival Game</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-dark: #2d5a27;
+      --green-mid: #4a7c44;
+      --green-light: #8fbc8f;
+      --green-pale: #f0f7f0;
+      --danger: #c0392b;
+      --danger-bg: #fdf2f2;
+      --gold: #b08d2d;
+      --gold-light: #fef9e7;
+      --text: #2c3e50;
+      --muted: #5d6d7e;
+      --bg: #f4f7f6;
+      --border: #dce4e0;
+    }
 
-  body { font-family: 'Lato', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; align-items: center; }
-  .header { background: var(--green-dark); color: white; width: 100%; padding: 15px; text-align: center; position: sticky; top: 0; z-index: 10; }
-  
-  .stats-bar { display: flex; justify-content: space-around; background: #fff; width: 100%; padding: 10px 0; border-bottom: 2px solid #ddd; font-weight: bold; }
-  .stat-item { display: flex; align-items: center; gap: 5px; }
+    * {
+      box-sizing: border-box;
+    }
 
-  .progress-bar { width: 100%; height: 8px; background: #ddd; }
-  .progress-fill { height: 100%; background: var(--green-light); width: 0%; transition: 0.5s; }
+    body {
+      font-family: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
 
-  .game-container { max-width: 800px; width: 90%; margin: 20px auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); min-height: 400px; }
-  .choice-list { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+    .header {
+      background: var(--green-dark);
+      color: #ffffff;
+      width: 100%;
+      padding: 14px 20px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
 
-  .choice-btn { 
-    padding: 18px; border: 2px solid #eee; border-radius: 8px; background: white; 
-    cursor: pointer; font-size: 1rem; text-align: left; transition: 0.2s;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .choice-btn:hover:not(:disabled) { border-color: var(--green-mid); background: #f0f7f0; transform: translateX(5px); }
-  .choice-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-  
-  .price-tag { padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; }
-  .cost-tag { background: #eee; color: #333; }
-  .profit-tag { background: #d4edda; color: #155724; }
+    .header h1 {
+      margin: 0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.4px;
+    }
 
-  .feedback { margin-top: 20px; padding: 20px; border-radius: 8px; display: none; line-height: 1.6; border-left: 5px solid #ccc; font-size: 1.05rem; }
-  .btn-next { display: none; margin-top: 20px; padding: 15px 30px; background: var(--green-dark); color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; width: 100%; font-size: 1.1rem; }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+      background: #ffffff;
+      width: 100%;
+      padding: 10px 16px;
+      border-bottom: 2px solid #e2e8e4;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
 
-  .vocab-section { margin-top: 30px; background: #f9f9f9; padding: 20px; border-radius: 10px; text-align: left; border-top: 4px solid var(--green-mid); }
-  .vocab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
-  .vocab-item { font-size: 0.95rem; line-height: 1.4; }
-  .vocab-item b { color: var(--green-dark); }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-  #landingPage {
-    position: fixed; inset: 0; z-index: 100;
-    background: var(--green-dark);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 30px;
-  }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #dce4e0;
+    }
 
-  .landing-inner { max-width: 680px; width: 100%; text-align: center; color: white; }
-  .landing-title { font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 10px; }
-  .landing-btn { padding: 17px 48px; background: var(--gold); color: #fff; font-weight: 700; border: none; border-radius: 6px; cursor: pointer; margin-top: 20px; }
-</style>
+    .progress-fill {
+      height: 100%;
+      background: var(--green-mid);
+      width: 0%;
+      transition: width 0.45s ease;
+    }
+
+    .game-container {
+      max-width: 840px;
+      width: 92%;
+      margin: 24px auto 40px auto;
+      background: #ffffff;
+      padding: 32px;
+      border-radius: 15px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      border: 2px solid var(--border);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .game-container.emergency-mode {
+      border-color: var(--danger);
+      box-shadow: 0 8px 28px rgba(192, 57, 43, 0.18);
+    }
+
+    .game-container.gameover-mode {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    /* WARM-UP & LANDING VIEW */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--green-dark), var(--green-mid));
+      color: #ffffff;
+      padding: 26px 28px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 2.1rem;
+      margin: 0 0 8px 0;
+    }
+
+    .hero-subtitle {
+      margin: 0;
+      font-size: 1.05rem;
+      line-height: 1.55;
+      opacity: 0.95;
+    }
+
+    .rules-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .rule-pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .warmup-box {
+      background: #f9fbf9;
+      border: 2px solid #d5e3d5;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .warmup-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .warmup-header h2 {
+      margin: 0;
+      color: var(--green-dark);
+      font-size: 1.25rem;
+    }
+
+    .warmup-badge {
+      background: var(--gold-light);
+      color: #7d6118;
+      border: 1px solid #e6cf8b;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .warmup-instructions {
+      margin: 0 0 16px 0;
+      font-size: 0.97rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .match-columns {
+      display: grid;
+      grid-template-columns: 1fr 1.65fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .word-bank, .def-bank {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-chip, .def-card {
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 2px solid #d5dfe0;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 0.95rem;
+      text-align: left;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .match-chip {
+      font-weight: 700;
+      color: var(--green-dark);
+    }
+
+    .match-chip:hover:not(:disabled),
+    .def-card:hover:not(:disabled) {
+      border-color: var(--green-mid);
+      background: var(--green-pale);
+    }
+
+    .match-chip.selected,
+    .def-card.selected {
+      border-color: var(--gold);
+      background: var(--gold-light);
+      box-shadow: 0 0 0 2px rgba(176, 141, 45, 0.25);
+    }
+
+    .match-chip.matched,
+    .def-card.matched {
+      border-color: var(--green-mid);
+      background: #e6f4ea;
+      color: #1e4620;
+      cursor: default;
+    }
+
+    .match-chip.wrong-flash,
+    .def-card.wrong-flash {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .warmup-feedback {
+      font-size: 0.94rem;
+      font-weight: 700;
+      min-height: 22px;
+      margin-bottom: 14px;
+      color: var(--green-dark);
+    }
+
+    .gapfill-section {
+      border-top: 1px dashed #cbd5d0;
+      padding-top: 16px;
+      margin-top: 14px;
+    }
+
+    .gapfill-section h3 {
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      color: var(--green-dark);
+    }
+
+    .gap-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8e4;
+    }
+
+    .gap-select {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 2px solid #cbd5d0;
+      font-family: inherit;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--green-dark);
+      background: #f9fbf9;
+      cursor: pointer;
+    }
+
+    .gap-select.correct {
+      border-color: var(--green-mid);
+      background: #e6f4ea;
+      color: #1e4620;
+    }
+
+    .gap-select.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .warmup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .small-btn {
+      padding: 9px 16px;
+      border-radius: 7px;
+      border: 1px solid var(--green-mid);
+      background: #ffffff;
+      color: var(--green-dark);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .small-btn:hover {
+      background: var(--green-pale);
+    }
+
+    /* GAMEPLAY STYLES */
+    .step-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--green-mid);
+      background: var(--green-pale);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .step-badge.emergency-badge {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #f5b7b1;
+    }
+
+    .emergency-alert {
+      background: var(--danger-bg);
+      border: 2px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #stepTitle {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.55rem;
+      color: var(--green-dark);
+      margin: 0 0 10px 0;
+    }
+
+    #stepDesc {
+      font-size: 1.06rem;
+      line-height: 1.65;
+      margin: 0 0 18px 0;
+    }
+
+    .choice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .choice-btn {
+      padding: 16px 18px;
+      border: 2px solid #e2e8e4;
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 1rem;
+      text-align: left;
+      transition: all 0.18s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      line-height: 1.45;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--green-mid);
+      background: var(--green-pale);
+      transform: translateX(4px);
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .choice-btn.selected-choice {
+      border-color: var(--green-dark);
+      background: #e8f5e9;
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    .price-tag {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .cost-tag {
+      background: #eef2f3;
+      color: #2c3e50;
+    }
+
+    .free-tag {
+      background: #e8f4f8;
+      color: #0369a1;
+    }
+
+    .profit-tag {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border-radius: 10px;
+      display: none;
+      line-height: 1.6;
+      border-left: 6px solid var(--green-mid);
+      background: #f4faf4;
+      font-size: 1.02rem;
+    }
+
+    .feedback.feedback-warn {
+      border-left-color: var(--gold);
+      background: var(--gold-light);
+    }
+
+    .feedback.feedback-danger {
+      border-left-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .discussion-prompt {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid #dce4e0;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: none;
+    }
+
+    .btn-primary {
+      margin-top: 20px;
+      padding: 15px 28px;
+      background: var(--green-dark);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      width: 100%;
+      font-size: 1.08rem;
+      font-family: inherit;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background: #21441d;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+    }
+
+    .btn-gold:hover {
+      background: #967622;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: #a52f23;
+    }
+
+    .btn-secondary {
+      background: #5d6d7e;
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: #475563;
+    }
+
+    .vocab-section {
+      margin-top: 24px;
+      background: #f9fbf9;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: left;
+      border-top: 4px solid var(--green-mid);
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .vocab-item {
+      font-size: 0.95rem;
+      line-height: 1.45;
+      background: #ffffff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8e4;
+    }
+
+    .vocab-item b {
+      color: var(--green-dark);
+    }
+
+    .summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .summary-pill {
+      background: var(--green-pale);
+      border: 1px solid #c5dcc5;
+      color: var(--green-dark);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 640px) {
+      .match-columns {
+        grid-template-columns: 1fr;
+      }
+      .game-container {
+        padding: 20px;
+      }
+      .hero-title {
+        font-size: 1.65rem;
+      }
+      .choice-btn {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<div id="landingPage">
-  <div class="landing-inner">
-    <h1 class="landing-title">The Garden Game</h1>
-    <p>It is Spring! You have a new garden and <strong>$100</strong>.</p>
-    <p>Make good choices. Do you want food, flowers, or herbs? Watch the weather and help your neighbors!</p>
-    <button class="landing-btn" onclick="startGame()">Start Game →</button>
+  <div class="header">
+    <h1>🌿 My Garden Journey — B1 Edition</h1>
   </div>
-</div>
 
-<div class="header">
-  <h1>🌿 My Garden Journey</h1>
-</div>
+  <div class="stats-bar">
+    <div class="stat-item">📋 Progress: <span id="stepCounterDisplay">Warm-Up</span></div>
+    <div class="stat-item">⭐ Stars: <span id="scoreDisplay">0</span></div>
+    <div class="stat-item">💰 Budget: <span id="budgetDisplay">$100</span></div>
+  </div>
 
-<div class="stats-bar">
-  <div class="stat-item">⭐ Stars: <span id="scoreDisplay">0</span></div>
-  <div class="stat-item">💰 Money: <span id="budgetDisplay">$100</span></div>
-</div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
 
-<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <!-- SCREEN 1: LANDING + B1 VOCABULARY WARM-UP -->
+  <div class="game-container" id="landingScreen">
+    <div class="hero-banner">
+      <h2 class="hero-title">Welcome to The Garden Game 🌱</h2>
+      <p class="hero-subtitle">
+        Spring has arrived, and you have a bare backyard plot plus <strong>$100</strong> to spend. Across <strong>12 seasonal scenarios</strong> and <strong>2 weather & pest emergencies</strong>, your choices will shape your garden, your budget, and your community!
+      </p>
+      <div class="rules-strip">
+        <div class="rule-pill">🌿 12 Garden Scenarios</div>
+        <div class="rule-pill">🚨 2 Emergencies (Game Over Risk)</div>
+        <div class="rule-pill">🔀 4 Shuffled Choices Every Round</div>
+        <div class="rule-pill">⭐ +3 / +2 / +1 / -1 Star Ratings</div>
+      </div>
+    </div>
 
-<div class="game-container" id="gameWindow">
-  <h2 id="stepTitle">Choose Your Garden</h2>
-  <p id="stepDesc">What do you want to grow today?</p>
-  <div class="choice-list" id="choiceList"></div>
-  <div class="feedback" id="feedbackBox"></div>
-  <button class="btn-next" id="nextBtn" onclick="nextStep()">Continue →</button>
-</div>
+    <!-- B1 VOCABULARY WARM-UP ACTIVITY -->
+    <div class="warmup-box">
+      <div class="warmup-header">
+        <h2>📚 B1 Warm-Up Activity: Garden & Ecology Vocabulary</h2>
+        <span class="warmup-badge" id="warmupStatusBadge">Complete for +5 Bonus Stars!</span>
+      </div>
+      <p class="warmup-instructions">
+        <strong>Part 1 — Match the Terms:</strong> Click a <strong>B1 word</strong> on the left, then click its matching <strong>definition</strong> on the right.
+      </p>
 
-<script>
-let currentStepKey = "start";
-let score = 0;
-let budget = 100;
+      <div class="match-columns">
+        <div class="word-bank" id="wordBank"></div>
+        <div class="def-bank" id="defBank"></div>
+      </div>
 
-const gameData = {
-  "start": {
-    title: "Step 1: Your Choice",
-    desc: "What do you want to grow in your garden?",
-    choices: [
-      { text: "Vegetables: Grow food like tomatoes and carrots.", cost: 20, pts: 5, next: "prep_veg", fb: "<b>Great!</b> You want to grow food to eat. You need good soil and water." },
-      { text: "Flowers: Grow beautiful red and yellow flowers.", cost: 15, pts: 8, next: "prep_flower", fb: "<b>Beautiful!</b> You want a colorful garden. Bees and butterflies will visit you." },
-      { text: "Herbs: Grow plants for cooking (like mint).", cost: 10, pts: 4, next: "prep_herb", fb: "<b>Yummy!</b> Herbs are small and easy to grow. They smell very good." }
-    ]
-  },
+      <div class="warmup-feedback" id="matchFeedback" aria-live="polite">Matched: 0 / 8 terms</div>
 
-  // VEGETABLE PATH
-  "prep_veg": {
-    title: "Step 2: The Soil",
-    desc: "Plants need good 'food' from the ground. What do you do?",
-    choices: [
-      { text: "Buy the best organic fertilizer.", cost: 25, pts: 10, next: "plant_veg", fb: "<b>Perfect!</b> The ground is now healthy. Your vegetables will grow big." },
-      { text: "Buy cheap fertilizer pellets.", cost: 10, pts: 5, next: "plant_veg", fb: "<b>Okay.</b> This works, but it is not the best for the earth." },
-      { text: "Just dig a hole and do nothing.", cost: 0, pts: 2, next: "plant_veg", fb: "<b>Be careful.</b> If the soil is bad, the plants will be small." }
-    ]
-  },
-  "plant_veg": {
-    title: "Step 3: Planting",
-    desc: "How do you put your seeds in the ground?",
-    choices: [
-      { text: "Plant in straight rows.", cost: 0, pts: 5, next: "emergency_1", fb: "<b>Very neat!</b> Now it is easy to see the plants and the weeds." },
-      { text: "Mix different plants together.", cost: 5, pts: 10, next: "emergency_1", fb: "<b>Smart!</b> Some plants help each other grow." }
-    ]
-  },
+      <div class="gapfill-section">
+        <h3>Part 2 — Quick B1 Context Check (Choose the best word to complete each sentence):</h3>
+        <div id="gapFillContainer"></div>
+        <div class="warmup-actions">
+          <button type="button" class="small-btn" id="checkGapBtn">Check Context Answers ✓</button>
+          <button type="button" class="small-btn" id="resetWarmupBtn">Reset Warm-Up ↺</button>
+        </div>
+        <div class="warmup-feedback" id="gapFeedback" style="margin-top:10px; margin-bottom:0;" aria-live="polite"></div>
+      </div>
+    </div>
 
-  // FLOWER PATH
-  "prep_flower": {
-    title: "Step 2: Planning",
-    desc: "Which flowers do you want?",
-    choices: [
-      { text: "Flowers that come back every year.", cost: 30, pts: 10, next: "plant_flower", fb: "<b>Good idea!</b> You buy them once, and they grow every spring." },
-      { text: "Flowers that live for only one summer.", cost: 15, pts: 8, next: "plant_flower", fb: "<b>So bright!</b> These flowers have very strong colors." }
-    ]
-  },
-  "plant_flower": {
-    title: "Step 3: Sowing",
-    desc: "How do you put the seeds down?",
-    choices: [
-      { text: "Throw them by hand for a 'wild' look.", cost: 0, pts: 8, next: "emergency_1", fb: "<b>Nice!</b> It looks like a real forest meadow." },
-      { text: "Put them in small pots first.", cost: 15, pts: 12, next: "emergency_1", fb: "<b>Safe!</b> This protects the small plants from birds." }
-    ]
-  },
+    <button type="button" class="btn-primary btn-gold" id="startGameBtn">Start Garden Journey ($100 Budget) →</button>
+  </div>
 
-  // HERB PATH
-  "prep_herb": {
-    title: "Step 2: The Pots",
-    desc: "Herbs need a home. What do you use?",
-    choices: [
-      { text: "Classic clay pots.", cost: 15, pts: 10, next: "plant_herb", fb: "<b>Classic!</b> These pots have small holes so the water can leave." },
-      { text: "Old wooden boxes.", cost: 0, pts: 12, next: "plant_herb", fb: "<b>Great!</b> You are recycling. This is good for the planet." }
-    ]
-  },
-  "plant_herb": {
-    title: "Step 3: Which Herbs?",
-    desc: "What do you want to cook with?",
-    choices: [
-      { text: "Sun-loving herbs (Rosemary, Thyme).", cost: 5, pts: 10, next: "emergency_1", fb: "<b>Strong!</b> These plants love the hot sun." },
-      { text: "Mint (it grows very fast).", cost: 5, pts: 5, next: "emergency_1", fb: "<b>Careful!</b> Mint grows everywhere. Use a separate pot!" }
-    ]
-  },
+  <!-- SCREEN 2: ACTIVE GAMEPLAY -->
+  <div class="game-container" id="gameWindow" style="display: none;">
+    <div class="step-meta">
+      <span class="step-badge" id="stepBadge">Scenario 1 of 12</span>
+      <span style="font-size:0.9rem; color:var(--muted); font-weight:700;" id="pathLabel">All Garden Tracks</span>
+    </div>
 
-  "emergency_1": {
-    title: "🚨 PROBLEM: Very Cold Weather",
-    desc: "The news says it will be freezing tonight! Your plants might die. What do you do?",
-    choices: [
-      { text: "Cover them with a warm cloth.", cost: 15, pts: 10, next: "social_step", fb: "<b>Saved!</b> The plants were warm and they are safe now." },
-      { text: "Cover them with old plastic buckets.", cost: 0, pts: 5, next: "social_step", fb: "<b>Smart!</b> You used what you had. The plants are okay." },
-      { text: "Do nothing.", cost: 0, type: "gameover", fb: "<b>OH NO!</b> The ice killed your plants. The game is over." }
-    ]
-  },
+    <div class="emergency-alert" id="emergencyAlert" style="display: none;">
+      <span>🚨</span>
+      <span>EMERGENCY SITUATION! Choose wisely—a reckless choice (-1 Star) will destroy your garden (GAME OVER)!</span>
+    </div>
 
-  "social_step": {
-    title: "Step 5: Sharing",
-    desc: "Your garden is growing! How do you show your friends?",
-    choices: [
-      { text: "Take beautiful photos for the internet.", cost: 0, pts: 10, next: "emergency_2", fb: "<b>Popular!</b> Many people like your garden photos." },
-      { text: "Invite neighbors to a garden party.", cost: 10, pts: 15, next: "emergency_2", fb: "<b>Friendly!</b> You made new friends and shared your plants." }
-    ]
-  },
+    <h2 id="stepTitle">Step 1</h2>
+    <p id="stepDesc"></p>
+    <div class="choice-list" id="choiceList"></div>
+    <div class="feedback" id="feedbackBox" aria-live="polite"></div>
+    <div class="discussion-prompt" id="discussionBox"></div>
+    <button type="button" class="btn-primary" id="nextBtn" style="display: none;">Continue →</button>
+  </div>
 
-  "emergency_2": {
-    title: "🚨 PROBLEM: Hungry Bugs",
-    desc: "Small green bugs are eating your plants! What do you do?",
-    choices: [
-      { text: "Buy 'Ladybugs' to eat the bad bugs.", cost: 10, pts: 15, next: "final_harvest", fb: "<b>Nature's way!</b> The ladybugs helped your garden stay healthy." },
-      { text: "Use a strong chemical spray.", cost: 5, type: "gameover", fb: "<b>GAME OVER!</b> The chemicals hurt the bees and the birds. People are sad." },
-      { text: "Use a spray made of soap and garlic.", cost: 2, pts: 10, next: "final_harvest", fb: "<b>Good!</b> It smells bad, but the bugs leave and the plants are safe." }
-    ]
-  },
+  <!-- SCREEN 3: GAME OVER -->
+  <div class="game-container gameover-mode" id="gameOverWindow" style="display: none;">
+    <h2 style="font-family:'Playfair Display', serif; color:var(--danger); margin-top:0;">🚨 Garden Disaster — Game Over!</h2>
+    <div id="gameOverContent" style="line-height:1.65;"></div>
+    <button type="button" class="btn-primary btn-danger" id="retryEmergencyBtn">Retry This Emergency Situation ↺</button>
+    <button type="button" class="btn-primary btn-secondary" id="restartFullBtn">Restart Full Season from Step 1</button>
+  </div>
 
-  "final_harvest": {
-    title: "Step 7: The End",
-    desc: "The season is over. What do you do with your plants?",
-    choices: [
-      { text: "Sell them at the local market.", cost: -100, pts: 10, next: "end", fb: "<b>Rich!</b> You made $100." },
-      { text: "Give the food to people who are hungry.", cost: 0, pts: 30, next: "end", fb: "<b>Kind!</b> You are a hero in your town." }
-    ]
-  }
-};
+  <!-- SCREEN 4: FINAL DEBRIEF -->
+  <div class="game-container" id="debriefWindow" style="display: none;">
+    <h2 style="font-family:'Playfair Display', serif; color:var(--green-dark); margin-top:0;">🌻 Autumn Harvest & Season Debrief</h2>
+    <div id="debriefContent" style="line-height:1.65;"></div>
+    <button type="button" class="btn-primary" id="playAgainBtn">Play Again (New Shuffle) ↺</button>
+  </div>
 
-const vocabulary = [
-  { word: "Soil", def: "The 'dirt' or ground where plants grow." },
-  { word: "Seeds", def: "Small things you put in the ground to grow a plant." },
-  { word: "Fertilizer", def: "Food for plants." },
-  { word: "Freezing", def: "Very, very cold (0°C)." },
-  { word: "Recycle", def: "To use old things again." },
-  { word: "Neighbor", def: "A person who lives near your house." }
-];
+  <script>
+    // ==========================================
+    // 1. B1 VOCABULARY DATA & WARM-UP ENGINE
+    // ==========================================
+    const b1Vocabulary = [
+      {
+        id: "compost",
+        word: "compost",
+        def: "Decayed organic matter (leaves, food scraps) used to enrich garden soil naturally."
+      },
+      {
+        id: "perennial",
+        word: "perennial",
+        def: "A plant that lives for more than two years and grows back every spring."
+      },
+      {
+        id: "mulch",
+        word: "mulch",
+        def: "A protective layer of bark, straw, or leaves spread over soil to hold moisture and block weeds."
+      },
+      {
+        id: "frost",
+        word: "frost",
+        def: "A thin layer of ice crystals that forms outdoors when temperatures drop below 0°C."
+      },
+      {
+        id: "prune",
+        word: "prune",
+        def: "To trim away dead or overgrown branches and stems to help a plant grow stronger."
+      },
+      {
+        id: "pollinate",
+        word: "pollinate",
+        def: "To transfer pollen between flowers (often by bees or butterflies) so plants can produce fruit or seeds."
+      },
+      {
+        id: "seedlings",
+        word: "seedlings",
+        def: "Very young plants that have recently sprouted from seeds."
+      },
+      {
+        id: "drought",
+        word: "drought",
+        def: "A long period of abnormally dry weather with little or no rain."
+      }
+    ];
 
-/**
- * Fisher-Yates Shuffle Algorithm
- * Ensures true mathematical randomness.
- */
-function shuffleArray(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-  return array;
-}
+    const gapFillQuestions = [
+      {
+        id: "gap1",
+        before: "1. Because lavender is a hardy ",
+        answer: "perennial",
+        after: ", you only need to plant it once and it will return every spring."
+      },
+      {
+        id: "gap2",
+        before: "2. Before the overnight ",
+        answer: "frost",
+        after: " arrived, we covered the tender tomato plants with fleece cloth."
+      },
+      {
+        id: "gap3",
+        before: "3. Spreading straw ",
+        answer: "mulch",
+        after: " around the roots keeps the soil damp during a summer ",
+        answer2: null,
+        after2: ""
+      },
+      {
+        id: "gap4",
+        before: "4. Bees and hoverflies help ",
+        answer: "pollinate",
+        after: " vegetable blossoms so that peppers and squash can develop."
+      }
+    ];
 
-function loadStep() {
-  const step = gameData[currentStepKey];
-  document.getElementById("stepTitle").innerText = step.title;
-  document.getElementById("stepDesc").innerHTML = step.desc;
-  const list = document.getElementById("choiceList");
-  list.innerHTML = "";
-  
-  // Shuffle a copy of the choices array before rendering
-  const shuffledChoices = shuffleArray([...step.choices]);
-  
-  shuffledChoices.forEach((c) => {
-    const btn = document.createElement("button");
-    btn.className = "choice-btn";
-    const canAfford = c.cost < 0 || budget >= c.cost;
-    btn.disabled = !canAfford;
-    btn.innerHTML = `<span>${c.text} ${!canAfford ? '<b style="color:red">(No money!)</b>' : ''}</span>
-      <span class="price-tag ${c.cost < 0 ? 'profit-tag' : 'cost-tag'}">${c.cost < 0 ? '+$' + Math.abs(c.cost) : '$' + c.cost}</span>`;
-    
-    // We pass the specific choice object to selectChoice to maintain data integrity
-    btn.onclick = () => selectChoice(c);
-    list.appendChild(btn);
-  });
-  document.getElementById("feedbackBox").style.display = "none";
-  document.getElementById("nextBtn").style.display = "none";
-}
+    let selectedWordId = null;
+    let selectedDefId = null;
+    let matchedIds = new Set();
+    let gapCheckPassed = false;
+    let warmupBonusAwarded = false;
 
-function selectChoice(choice) {
-  // Integrity check: choice data remains locked to its text regardless of position
-  budget -= choice.cost;
-  score += choice.pts;
-  document.getElementById("scoreDisplay").innerText = score;
-  document.getElementById("budgetDisplay").innerText = "$" + budget;
-  const fb = document.getElementById("feedbackBox");
-  fb.innerHTML = choice.fb;
-  fb.style.display = "block";
-  const btns = document.querySelectorAll(".choice-btn");
-  btns.forEach(b => b.disabled = true);
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
-  if (choice.type === "gameover") {
-    endGame("GAME OVER", "Try again!");
-  } else {
-    currentStepKey = choice.next;
-    document.getElementById("nextBtn").style.display = "block";
-  }
-}
+    function initWarmup() {
+      selectedWordId = null;
+      selectedDefId = null;
+      matchedIds = new Set();
+      gapCheckPassed = false;
+      warmupBonusAwarded = false;
 
-function nextStep() {
-  if (currentStepKey === "end") {
-    endGame("FINISH!", "You are a great gardener!");
-  } else {
-    loadStep();
-  }
-}
+      const badge = document.getElementById("warmupStatusBadge");
+      badge.textContent = "Complete for +5 Bonus Stars!";
+      badge.style.background = "";
+      badge.style.color = "";
 
-function endGame(title, message) {
-  let vocabHTML = `<div class="vocab-section"><h3>New Words:</h3><div class="vocab-grid">`;
-  vocabulary.forEach(v => { vocabHTML += `<div class="vocab-item"><b>${v.word}:</b> ${v.def}</div>`; });
-  vocabHTML += `</div></div>`;
-  document.getElementById("gameWindow").innerHTML = `<h2>${title}</h2><p>${message}</p><hr>
-    <p>Stars: <b>${score}</b></p><p>Money: <b>$${budget}</b></p>${vocabHTML}
-    <button class="btn-next" style="display:block" onclick="location.reload()">Play Again</button>`;
-}
+      const wordBank = document.getElementById("wordBank");
+      const defBank = document.getElementById("defBank");
+      wordBank.innerHTML = "";
+      defBank.innerHTML = "";
 
-function startGame() { document.getElementById("landingPage").style.display = "none"; }
-loadStep();
-</script>
+      const shuffledWords = shuffleArray(b1Vocabulary);
+      const shuffledDefs = shuffleArray(b1Vocabulary);
+
+      shuffledWords.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "match-chip";
+        btn.dataset.id = item.id;
+        btn.textContent = item.word;
+        btn.addEventListener("click", () => handleWordSelect(item.id, btn));
+        wordBank.appendChild(btn);
+      });
+
+      shuffledDefs.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "def-card";
+        btn.dataset.id = item.id;
+        btn.textContent = item.def;
+        btn.addEventListener("click", () => handleDefSelect(item.id, btn));
+        defBank.appendChild(btn);
+      });
+
+      document.getElementById("matchFeedback").textContent = "Matched: 0 / 8 terms";
+      document.getElementById("matchFeedback").style.color = "var(--green-dark)";
+
+      // Render Gap-Fill
+      const gapContainer = document.getElementById("gapFillContainer");
+      gapContainer.innerHTML = "";
+      const optionWords = b1Vocabulary.map((v) => v.word);
+
+      gapFillQuestions.forEach((q) => {
+        const row = document.createElement("div");
+        row.className = "gap-row";
+
+        const spanBefore = document.createElement("span");
+        spanBefore.textContent = q.before;
+
+        const select = document.createElement("select");
+        select.className = "gap-select";
+        select.id = q.id;
+        select.setAttribute("aria-label", "Choose vocabulary word");
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-- choose word --";
+        select.appendChild(defaultOpt);
+
+        optionWords.forEach((w) => {
+          const opt = document.createElement("option");
+          opt.value = w;
+          opt.textContent = w;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener("change", () => {
+          select.classList.remove("correct", "incorrect");
+        });
+
+        const spanAfter = document.createElement("span");
+        spanAfter.textContent = q.after;
+
+        row.appendChild(spanBefore);
+        row.appendChild(select);
+        row.appendChild(spanAfter);
+        gapContainer.appendChild(row);
+      });
+
+      document.getElementById("gapFeedback").textContent = "";
+    }
+
+    function handleWordSelect(id, btn) {
+      if (matchedIds.has(id)) return;
+      document.querySelectorAll(".match-chip").forEach((el) => el.classList.remove("selected"));
+      selectedWordId = id;
+      btn.classList.add("selected");
+      evaluateMatchAttempt();
+    }
+
+    function handleDefSelect(id, btn) {
+      if (matchedIds.has(id)) return;
+      document.querySelectorAll(".def-card").forEach((el) => el.classList.remove("selected"));
+      selectedDefId = id;
+      btn.classList.add("selected");
+      evaluateMatchAttempt();
+    }
+
+    function evaluateMatchAttempt() {
+      if (!selectedWordId || !selectedDefId) return;
+
+      const wordBtn = document.querySelector(`.match-chip[data-id="${selectedWordId}"]`);
+      const defBtn = document.querySelector(`.def-card[data-id="${selectedDefId}"]`);
+      const feedback = document.getElementById("matchFeedback");
+
+      if (selectedWordId === selectedDefId) {
+        matchedIds.add(selectedWordId);
+        wordBtn.classList.remove("selected");
+        defBtn.classList.remove("selected");
+        wordBtn.classList.add("matched");
+        defBtn.classList.add("matched");
+        wordBtn.disabled = true;
+        defBtn.disabled = true;
+
+        feedback.style.color = "var(--green-dark)";
+        feedback.textContent =
+          matchedIds.size === b1Vocabulary.length
+            ? "🎉 All 8 B1 vocabulary terms matched! Now complete Part 2 below."
+            : `✅ Correct match! Matched: ${matchedIds.size} / 8 terms`;
+      } else {
+        wordBtn.classList.add("wrong-flash");
+        defBtn.classList.add("wrong-flash");
+        feedback.style.color = "var(--danger)";
+        feedback.textContent = "❌ Not quite—read the definition carefully and try another pair!";
+
+        setTimeout(() => {
+          wordBtn.classList.remove("selected", "wrong-flash");
+          defBtn.classList.remove("selected", "wrong-flash");
+        }, 550);
+      }
+
+      selectedWordId = null;
+      selectedDefId = null;
+      checkWarmupCompletion();
+    }
+
+    function checkGapFillAnswers() {
+      let correctCount = 0;
+      gapFillQuestions.forEach((q) => {
+        const select = document.getElementById(q.id);
+        if (select.value === q.answer) {
+          select.classList.remove("incorrect");
+          select.classList.add("correct");
+          correctCount += 1;
+        } else {
+          select.classList.remove("correct");
+          select.classList.add("incorrect");
+        }
+      });
+
+      const gapFeedback = document.getElementById("gapFeedback");
+      if (correctCount === gapFillQuestions.length) {
+        gapCheckPassed = true;
+        gapFeedback.style.color = "var(--green-dark)";
+        gapFeedback.textContent = "🎉 All 4 B1 context sentences are correct!";
+      } else {
+        gapCheckPassed = false;
+        gapFeedback.style.color = "var(--danger)";
+        gapFeedback.textContent = `You got ${correctCount} / 4 right. Adjust the highlighted dropdowns and check again!`;
+      }
+      checkWarmupCompletion();
+    }
+
+    function checkWarmupCompletion() {
+      if (matchedIds.size === b1Vocabulary.length && gapCheckPassed && !warmupBonusAwarded) {
+        warmupBonusAwarded = true;
+        const badge = document.getElementById("warmupStatusBadge");
+        badge.textContent = "🌟 Warm-Up Complete! +5 Bonus Stars Unlocked";
+        badge.style.background = "#e6f4ea";
+        badge.style.color = "#1e4620";
+      }
+    }
+
+    // ==========================================
+    // 2. GAME DATA: 12 SCENARIOS + 2 EMERGENCIES
+    // ==========================================
+    // Every path plays exactly 12 Scenarios + 2 Emergencies = 14 Steps.
+    // Every step has 4 choices (+3, +2, +1, -1 Stars) and at least one $0 or profitable choice.
+    const TOTAL_STEPS = 14;
+
+    const gameData = {
+      step_1: {
+        stepNum: 1,
+        badge: "Scenario 1 of 12",
+        track: "Choosing Your Garden Path",
+        isEmergency: false,
+        title: "Step 1: Designing Your Spring Plot",
+        desc: "You stand in your sunny backyard with $100 in your pocket. What kind of garden will you cultivate this season?",
+        choices: [
+          {
+            text: "Kitchen Vegetables: Grow heirloom tomatoes, bell peppers, and crisp salad greens.",
+            cost: 20,
+            pts: 3,
+            next: "veg_2",
+            trackName: "Kitchen Vegetable Track",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Growing your own produce is rewarding and practical. You'll need nutrient-rich soil and consistent watering.",
+            discussion: "If you could grow three vegetables at home, which ones would you pick and why?"
+          },
+          {
+            text: "Pollinator & Cut-Flower Garden: Plant lavender, coneflowers, and bright zinnias.",
+            cost: 20,
+            pts: 3,
+            next: "flower_2",
+            trackName: "Pollinator Flower Track",
+            fb: "<b>Outstanding (+3 ⭐)!</b> A vibrant flower border supports local bees and butterflies while brightening the entire neighborhood.",
+            discussion: "Why are pollinating insects like bees and butterflies important for both flower and food gardens?"
+          },
+          {
+            text: "Culinary & Tea Herbs: Cultivate rosemary, sweet basil, chamomile, and fresh mint.",
+            cost: 15,
+            pts: 2,
+            next: "herb_2",
+            trackName: "Culinary Herb Track",
+            fb: "<b>Great choice (+2 ⭐)!</b> Herbs pack intense flavor into small spaces and are wonderful for cooking and herbal teas.",
+            discussion: "Which fresh herbs do you use most often when cooking?"
+          },
+          {
+            text: "Zero-Cost Starter Plot: Gather free recycled wooden crates and plant leftover vegetable seeds.",
+            cost: 0,
+            pts: 1,
+            next: "veg_2",
+            trackName: "Kitchen Vegetable Track",
+            fb: "<b>Resourceful (+1 ⭐)!</b> Upcycling old crates saves your entire $100 budget, though salvaged soil will need extra care soon.",
+            discussion: "What household items can be recycled or upcycled into garden containers?"
+          }
+        ]
+      },
+
+      // --- VEGETABLE TRACK (Steps 2, 3, 4) ---
+      veg_2: {
+        stepNum: 2,
+        badge: "Scenario 2 of 12",
+        isEmergency: false,
+        title: "Step 2: Enriching the Vegetable Soil",
+        desc: "Heavy-feeding crops like tomatoes need fertile, well-draining earth. How do you prepare your beds?",
+        choices: [
+          {
+            text: "Mix aged organic compost and worm castings deeply into the topsoil.",
+            cost: 15,
+            pts: 3,
+            next: "veg_3",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Organic compost improves soil structure, feeds beneficial microbes, and holds moisture naturally.",
+            discussion: "What kitchen scraps can go into a compost bin, and what should stay out?"
+          },
+          {
+            text: "Buy balanced slow-release organic fertilizer pellets from the local nursery.",
+            cost: 10,
+            pts: 2,
+            next: "veg_3",
+            fb: "<b>Great (+2 ⭐)!</b> Slow-release pellets provide steady nutrients over several weeks without burning tender roots.",
+            discussion: "What is the difference between organic compost and synthetic chemical fertilizers?"
+          },
+          {
+            text: "Collect fallen leaves and coffee grounds from a local café for free.",
+            cost: 0,
+            pts: 1,
+            next: "veg_3",
+            fb: "<b>Good thrift (+1 ⭐)!</b> Free coffee grounds add nitrogen, though uncomposted leaves take time to break down.",
+            discussion: "Do cafés in your area give away used coffee grounds for gardeners?"
+          },
+          {
+            text: "Skip soil preparation completely and plant directly into hard, compacted clay.",
+            cost: 0,
+            pts: -1,
+            next: "veg_3",
+            fb: "<b>Misstep (-1 ⭐):</b> Compacted clay suffocates young roots and drains poorly—your seedlings will struggle to establish.",
+            discussion: "Why do plant roots need oxygen and loose soil to grow properly?"
+          }
+        ]
+      },
+      veg_3: {
+        stepNum: 3,
+        badge: "Scenario 3 of 12",
+        isEmergency: false,
+        title: "Step 3: Planting & Companion Layout",
+        desc: "It's time to move your young seedlings into the garden bed. How do you arrange them?",
+        choices: [
+          {
+            text: "Practice companion planting: pair tomatoes with basil and marigolds to deter pests.",
+            cost: 10,
+            pts: 3,
+            next: "veg_4",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Classic companion planting! Marigolds confuse root pests, and basil thrives alongside tomatoes.",
+            discussion: "Have you ever heard of 'companion planting'—plants that help each other grow?"
+          },
+          {
+            text: "Plant in neat, properly spaced rows with bamboo stakes ready for tall vines.",
+            cost: 5,
+            pts: 2,
+            next: "veg_4",
+            fb: "<b>Great (+2 ⭐)!</b> Good spacing ensures strong airflow and makes harvesting simple later in summer.",
+            discussion: "Why is leaving enough space between plants important for preventing plant diseases?"
+          },
+          {
+            text: "Sow seeds directly outdoors using sticks as free row markers.",
+            cost: 0,
+            pts: 1,
+            next: "veg_4",
+            fb: "<b>Good (+1 ⭐)!</b> Simple and budget-friendly, though direct-sown seeds need careful watching against hungry birds.",
+            discussion: "What is the advantage of starting seeds indoors versus sowing them directly outside?"
+          },
+          {
+            text: "Crowd all seedlings tightly together in one corner so watering takes less time.",
+            cost: 0,
+            pts: -1,
+            next: "veg_4",
+            fb: "<b>Misstep (-1 ⭐):</b> Overcrowded vegetables compete for sunlight and nutrients, resulting in weak stems and tiny harvests.",
+            discussion: "What happens when too many plants compete for light and water in a small space?"
+          }
+        ]
+      },
+      veg_4: {
+        stepNum: 4,
+        badge: "Scenario 4 of 12",
+        isEmergency: false,
+        title: "Step 4: Smart Watering & Mulching",
+        desc: "Spring sunshine is warming up the yard. How do you keep your vegetable roots hydrated?",
+        choices: [
+          {
+            text: "Spread a 5 cm layer of clean straw mulch and water deeply at the base each morning.",
+            cost: 10,
+            pts: 3,
+            next: "emergency_1",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Straw mulch locks in moisture and prevents soil-borne fungi from splashing onto lower leaves.",
+            discussion: "Why is watering at the base of a plant better than spraying water over its leaves?"
+          },
+          {
+            text: "Set up a simple timer on a soaker hose to deliver slow, steady root irrigation.",
+            cost: 15,
+            pts: 2,
+            next: "emergency_1",
+            fb: "<b>Great (+2 ⭐)!</b> Efficient and consistent! Soaker hoses reduce water waste by up to 50%.",
+            discussion: "How can gardeners save water while keeping plants healthy?"
+          },
+          {
+            text: "Water carefully every morning with a watering can filled from the tap.",
+            cost: 0,
+            pts: 1,
+            next: "emergency_1",
+            fb: "<b>Good (+1 ⭐)!</b> Morning watering works well, though adding mulch soon will save you lots of effort.",
+            discussion: "Why is early morning generally considered the best time to water a garden?"
+          },
+          {
+            text: "Blast the leaves with cold water in the middle of the hot afternoon every few days.",
+            cost: 0,
+            pts: -1,
+            next: "emergency_1",
+            fb: "<b>Misstep (-1 ⭐):</b> Midday watering loses most moisture to evaporation and encourages leaf mildew.",
+            discussion: "Why does watering in the middle of a sunny afternoon waste so much water?"
+          }
+        ]
+      },
+
+      // --- FLOWER TRACK (Steps 2, 3, 4) ---
+      flower_2: {
+        stepNum: 2,
+        badge: "Scenario 2 of 12",
+        isEmergency: false,
+        title: "Step 2: Planning Continuous Bloom",
+        desc: "You want color from spring right through autumn while supporting local pollinators. How do you plan your border?",
+        choices: [
+          {
+            text: "Combine hardy perennials (lavender, echinacea) with nectar-rich annuals for nonstop bloom.",
+            cost: 15,
+            pts: 3,
+            next: "flower_3",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Mixing perennials and annuals gives you reliable structure every year plus bursts of seasonal color.",
+            discussion: "What is the difference between a 'perennial' flower and an 'annual' flower?"
+          },
+          {
+            text: "Invest in native wildflowers adapted to your local climate and rainfall.",
+            cost: 10,
+            pts: 2,
+            next: "flower_3",
+            fb: "<b>Great (+2 ⭐)!</b> Native plants require far less water and attract native solitary bees and butterflies.",
+            discussion: "Why are native wildflowers often easier to care for than exotic imported plants?"
+          },
+          {
+            text: "Scatter a free packet of mixed meadow seeds from a community seed library.",
+            cost: 0,
+            pts: 1,
+            next: "flower_3",
+            fb: "<b>Good (+1 ⭐)!</b> Free meadow mixes look charming and natural, even if blooms arrive slightly later.",
+            discussion: "Have you ever seen a 'seed library' or plant swap in your town?"
+          },
+          {
+            text: "Buy only delicate tropical orchids that cannot survive outdoors in spring nights.",
+            cost: 20,
+            pts: -1,
+            next: "flower_3",
+            fb: "<b>Misstep (-1 ⭐):</b> Tropical indoor plants suffer immediately in cool spring breezes—always match plants to your climate zone!",
+            discussion: "Why should gardeners check plant labels for 'hardiness' and sunlight needs before buying?"
+          }
+        ]
+      },
+      flower_3: {
+        stepNum: 3,
+        badge: "Scenario 3 of 12",
+        isEmergency: false,
+        title: "Step 3: Hardening Off & Planting Out",
+        desc: "Your nursery flowers have been growing inside a warm greenhouse. How do you transition them outdoors?",
+        choices: [
+          {
+            text: "Harden them off gradually over 5 days in dappled shade before planting in enriched soil.",
+            cost: 5,
+            pts: 3,
+            next: "flower_4",
+            fb: "<b>Outstanding (+3 ⭐)!</b> 'Hardening off' prevents sunburn and wind shock so your flowers establish strong roots immediately.",
+            discussion: "What does the gardening term 'hardening off' mean?"
+          },
+          {
+            text: "Plant them on a cloudy, calm afternoon and water the root balls thoroughly.",
+            cost: 0,
+            pts: 2,
+            next: "flower_4",
+            fb: "<b>Great (+2 ⭐)!</b> Overcast weather reduces transplant stress while roots settle into their new home.",
+            discussion: "Why is a cloudy day better than a blazing sunny day for transplanting flowers?"
+          },
+          {
+            text: "Keep them in starter pots on the patio for a week before digging holes.",
+            cost: 0,
+            pts: 1,
+            next: "flower_4",
+            fb: "<b>Good (+1 ⭐)!</b> Reasonable caution, just make sure small pots don't dry out in the wind.",
+            discussion: "Why do small plastic nursery pots dry out much faster than garden beds?"
+          },
+          {
+            text: "Yank them out by their stems and drop them into dry soil at noon.",
+            cost: 0,
+            pts: -1,
+            next: "flower_4",
+            fb: "<b>Misstep (-1 ⭐):</b> Pulling plants by their fragile stems crushes water vessels—always support the root ball from underneath!",
+            discussion: "How should you hold a young seedling when moving it into the ground?"
+          }
+        ]
+      },
+      flower_4: {
+        stepNum: 4,
+        badge: "Scenario 4 of 12",
+        isEmergency: false,
+        title: "Step 4: Mulching & Stem Support",
+        desc: "Tall flower stalks are shooting upward in the spring breeze. How do you protect your border?",
+        choices: [
+          {
+            text: "Apply shredded bark mulch around the base and install discreet natural twig supports.",
+            cost: 10,
+            pts: 3,
+            next: "emergency_1",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Bark mulch keeps roots cool and weed-free, while twig supports blend invisibly into the foliage.",
+            discussion: "Why do gardeners place plant supports early before flowers grow tall and heavy?"
+          },
+          {
+            text: "Tie tall stems loosely to bamboo canes using soft garden twine.",
+            cost: 5,
+            pts: 2,
+            next: "emergency_1",
+            fb: "<b>Great (+2 ⭐)!</b> Using soft twine in a figure-eight loop supports stems without cutting into them as they thicken.",
+            discussion: "Why shouldn't you tie plant stems tightly with thin wire?"
+          },
+          {
+            text: "Use fallen pine needles from the park as a free, airy mulch layer.",
+            cost: 0,
+            pts: 1,
+            next: "emergency_1",
+            fb: "<b>Good (+1 ⭐)!</b> Pine needles knit together nicely and won't wash away in spring rain.",
+            discussion: "What natural materials around your neighborhood could be used as mulch?"
+          },
+          {
+            text: "Pile thick, wet grass clippings directly against the flower stems.",
+            cost: 0,
+            pts: -1,
+            next: "emergency_1",
+            fb: "<b>Misstep (-1 ⭐):</b> Wet grass mats into a slimy barrier that traps heat and rots plant stems—always leave a small gap around stems!",
+            discussion: "Why should mulch never touch the main stem or trunk of a plant directly?"
+          }
+        ]
+      },
+
+      // --- HERB TRACK (Steps 2, 3, 4) ---
+      herb_2: {
+        stepNum: 2,
+        badge: "Scenario 2 of 12",
+        isEmergency: false,
+        title: "Step 2: Drainage & Container Setup",
+        desc: "Mediterranean herbs like rosemary and thyme hate soggy roots. How do you set up your herb garden?",
+        choices: [
+          {
+            text: "Use breathable terracotta pots with drainage holes and a gritty, fast-draining soil mix.",
+            cost: 15,
+            pts: 3,
+            next: "herb_3",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Terracotta wicks away excess moisture and gritty soil mimics sunny Mediterranean hillsides.",
+            discussion: "Why are drainage holes at the bottom of flowerpots essential?"
+          },
+          {
+            text: "Drill drainage holes into upcycled wooden wine crates lined with landscape fabric.",
+            cost: 5,
+            pts: 2,
+            next: "herb_3",
+            fb: "<b>Great (+2 ⭐)!</b> Stylish, sustainable, and well-drained—a fantastic DIY herb planter!",
+            discussion: "What creative containers have you seen used for growing herbs on balconies or patios?"
+          },
+          {
+            text: "Plant directly into the sunniest, highest corner of your backyard bed.",
+            cost: 0,
+            pts: 1,
+            next: "herb_3",
+            fb: "<b>Good (+1 ⭐)!</b> Elevated spots drain naturally after rain, saving your budget for later.",
+            discussion: "Why does raised ground drain better than a low dip in a yard?"
+          },
+          {
+            text: "Plant rosemary in sealed decorative bowls with no drainage holes at the bottom.",
+            cost: 10,
+            pts: -1,
+            next: "herb_3",
+            fb: "<b>Misstep (-1 ⭐):</b> Without drainage holes, stagnant water collects at the bottom and causes fatal root rot.",
+            discussion: "What happens to plant roots when water sits trapped at the bottom of a pot?"
+          }
+        ]
+      },
+      herb_3: {
+        stepNum: 3,
+        badge: "Scenario 3 of 12",
+        isEmergency: false,
+        title: "Step 3: Grouping Herbs by Microclimate",
+        desc: "Not all herbs like the exact same conditions—basil loves rich moisture, while thyme prefers dry heat. How do you arrange them?",
+        choices: [
+          {
+            text: "Group sun-loving, drought-tolerant herbs together and give thirsty basil its own rich pot.",
+            cost: 5,
+            pts: 3,
+            next: "herb_4",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Grouping plants with matching water needs ('hydrozoning') keeps every single herb thriving.",
+            discussion: "Why is grouping plants with similar water and sun needs a smart gardening habit?"
+          },
+          {
+            text: "Place all pots on a sunny south-facing ledge where they get at least 6 hours of light.",
+            cost: 0,
+            pts: 2,
+            next: "herb_4",
+            fb: "<b>Great (+2 ⭐)!</b> Abundant sunlight boosts the essential oils that give culinary herbs their rich aroma.",
+            discussion: "How does sunlight affect the flavor and smell of culinary herbs?"
+          },
+          {
+            text: "Keep tender chamomile in partial afternoon shade so its blossoms stay fresh.",
+            cost: 0,
+            pts: 1,
+            next: "herb_4",
+            fb: "<b>Good (+1 ⭐)!</b> Thoughtful placement—chamomile appreciates gentle afternoon shelter.",
+            discussion: "Which herbs or plants do you know that make great calming teas?"
+          },
+          {
+            text: "Tuck all your sun-loving herbs into a dark, damp corner behind the shed.",
+            cost: 0,
+            pts: -1,
+            next: "herb_4",
+            fb: "<b>Misstep (-1 ⭐):</b> In deep shade, Mediterranean herbs grow pale, leggy, and lose almost all their flavor.",
+            discussion: "What signs show that a plant is not getting enough sunlight?"
+          }
+        ]
+      },
+      herb_4: {
+        stepNum: 4,
+        badge: "Scenario 4 of 12",
+        isEmergency: false,
+        title: "Step 4: Taming Aggressive Mint & Mulching",
+        desc: "Your spearmint and peppermint are sending out fast underground runners that threaten to take over everything!",
+        choices: [
+          {
+            text: "Isolate mint in its own dedicated pot and mulch the other herbs with fine gravel.",
+            cost: 10,
+            pts: 3,
+            next: "emergency_1",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Every experienced gardener knows: never let mint loose in a shared bed! Gravel mulch also reflects warmth onto rosemary.",
+            discussion: "Why do gardeners say 'Always plant mint in a pot, never in the ground'?"
+          },
+          {
+            text: "Sink a bottomless bucket into the soil as a root barrier around the mint.",
+            cost: 5,
+            pts: 2,
+            next: "emergency_1",
+            fb: "<b>Great (+2 ⭐)!</b> Clever containment! Physical root barriers stop invasive runners in their tracks.",
+            discussion: "What other garden plants spread rapidly if left unchecked?"
+          },
+          {
+            text: "Trim back the spreading mint stems weekly to brew fresh iced mint tea.",
+            cost: 0,
+            pts: 1,
+            next: "emergency_1",
+            fb: "<b>Good (+1 ⭐)!</b> Delicious solution, though underground runners will still need watching.",
+            discussion: "How do you like to use fresh mint in drinks or cooking?"
+          },
+          {
+            text: "Plant mint right in the middle of your delicate chamomile and thyme bed.",
+            cost: 0,
+            pts: -1,
+            next: "emergency_1",
+            fb: "<b>Misstep (-1 ⭐):</b> Within weeks, aggressive mint roots will choke out your slower-growing herbs!",
+            discussion: "How can one fast-growing plant crowd out neighbors in a shared bed?"
+          }
+        ]
+      },
+
+      // --- EMERGENCY 1 (Step 5 of 14) ---
+      emergency_1: {
+        stepNum: 5,
+        badge: "🚨 EMERGENCY 1 OF 2",
+        isEmergency: true,
+        title: "EMERGENCY 1: Sudden Late-Spring Frost Alert!",
+        desc: "An urgent weather alert flashes on your phone: clear skies tonight will plunge temperatures to -3°C (27°F)! Tender young leaves will freeze solid before sunrise unless you act right now.",
+        prompt: "Darkness is falling fast. How do you protect your garden tonight?",
+        choices: [
+          {
+            text: "Drape breathable horticultural frost fleece over hoops and anchor the edges down to trap ground warmth.",
+            cost: 15,
+            pts: 3,
+            next: "step_5",
+            fb: "<b>EMERGENCY SURVIVED (+3 ⭐)!</b> Textbook frost protection! Breathable fleece traps radiant heat from the soil without crushing stems or trapping condensation.",
+            discussion: "Why is trapping warmth rising from the ground more effective than wrapping leaves tightly?"
+          },
+          {
+            text: "Invert clean cardboard boxes, terracotta pots, and old bedsheets over the plants before sunset.",
+            cost: 0,
+            pts: 2,
+            next: "step_5",
+            fb: "<b>EMERGENCY SURVIVED (+2 ⭐)!</b> Fast, zero-cost improvisation! Covering plants before sunset locks in the afternoon warmth.",
+            discussion: "Why should you cover plants just before sunset rather than waiting until midnight?"
+          },
+          {
+            text: "Water the soil lightly in late afternoon (damp soil holds more heat) and tent newspaper over delicate shoots.",
+            cost: 0,
+            pts: 1,
+            next: "step_5",
+            fb: "<b>EMERGENCY SURVIVED (+1 ⭐)!</b> Smart physics! Moist soil absorbs and radiates more warmth overnight than bone-dry dirt.",
+            discussion: "Did you know damp soil stays slightly warmer during a frost than dry soil? Why might that happen?"
+          },
+          {
+            text: "Ignore the warning—and spray icy hose water directly onto all the leaves at midnight.",
+            cost: 0,
+            pts: -1,
+            type: "gameover",
+            fb: "<b>GAME OVER (-1 ⭐):</b> At -3°C, spraying water onto tender leaves encases them in solid ice, rupturing plant cells and killing your entire spring garden overnight!",
+            discussion: "What happens inside a plant's cells when water freezes solid on its leaves?"
+          }
+        ]
+      },
+
+      // --- SHARED MID-SEASON SCENARIOS (Steps 6, 7, 8, 9 of 14) ---
+      step_5: {
+        stepNum: 6,
+        badge: "Scenario 5 of 12",
+        isEmergency: false,
+        title: "Step 5: Pruning & Pinching for Bushy Growth",
+        desc: "Your garden survived the frost and is growing vigorously! However, some stems are growing tall and spindly with crowded lower leaves.",
+        choices: [
+          {
+            text: "Use clean, sharp shears to prune crowded lower foliage and pinch growing tips for bushier branching.",
+            cost: 5,
+            pts: 3,
+            next: "step_6",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Pinching growing tips redirects plant energy into side shoots, doubling flowers and harvests while improving airflow.",
+            discussion: "Why does pinching the top tip of a basil or flower stem make the plant grow wider and fuller?"
+          },
+          {
+            text: "Remove yellowing lower leaves with clean fingers and compost the healthy trimmings.",
+            cost: 0,
+            pts: 2,
+            next: "step_6",
+            fb: "<b>Great (+2 ⭐)!</b> Tidying lower leaves keeps pests from climbing up from the soil.",
+            discussion: "Why is it important to clean pruning shears when moving from a sick plant to a healthy one?"
+          },
+          {
+            text: "Trim only the tallest stray branches so the garden looks neat from the patio.",
+            cost: 0,
+            pts: 1,
+            next: "step_6",
+            fb: "<b>Good (+1 ⭐)!</b> A light tidy helps, though deeper airflow pruning prevents summer fungal issues.",
+            discussion: "Do you prefer a neat, manicured garden or a wild, natural look?"
+          },
+          {
+            text: "Hack off half of every plant brutally during a rainy afternoon with rusty scissors.",
+            cost: 0,
+            pts: -1,
+            next: "step_6",
+            fb: "<b>Misstep (-1 ⭐):</b> Heavy pruning in wet weather with dirty blades invites bacterial infections into fresh cuts.",
+            discussion: "Why is pruning during dry weather safer for plants than pruning in the rain?"
+          }
+        ]
+      },
+      step_6: {
+        stepNum: 7,
+        badge: "Scenario 6 of 12",
+        isEmergency: false,
+        title: "Step 6: Mid-Season Organic Feeding",
+        desc: "By early summer, rapid growth has used up many initial soil nutrients. How do you give your plants a healthy mid-season boost?",
+        choices: [
+          {
+            text: "Brew aerated organic compost tea and apply a light top-dressing of worm castings.",
+            cost: 10,
+            pts: 3,
+            next: "step_7",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Gentle, living liquid nutrition feeds roots immediately without harming earthworms or soil microbes.",
+            discussion: "Why do organic gardeners say 'Feed the soil, not just the plant'?"
+          },
+          {
+            text: "Dilute liquid seaweed fertilizer in your watering can every two weeks.",
+            cost: 10,
+            pts: 2,
+            next: "step_7",
+            fb: "<b>Great (+2 ⭐)!</b> Seaweed extract supplies trace minerals that strengthen plants against summer heat stress.",
+            discussion: "What does 'dilute' mean when preparing liquid plant food?"
+          },
+          {
+            text: "Side-dress plants with finished compost from your own backyard heap.",
+            cost: 0,
+            pts: 1,
+            next: "step_7",
+            fb: "<b>Good (+1 ⭐)!</b> Sustainable and completely free! Side-dressing releases nutrients slowly each time you water.",
+            discussion: "How long does it usually take kitchen and yard waste to turn into dark, crumbly compost?"
+          },
+          {
+            text: "Pour triple-strength synthetic fertilizer onto dry soil to force overnight growth.",
+            cost: 15,
+            pts: -1,
+            next: "step_7",
+            fb: "<b>Misstep (-1 ⭐):</b> Over-concentrated fertilizer salts scorch delicate roots ('fertilizer burn') and wash into local waterways!",
+            discussion: "Why can using too much fertilizer harm plants instead of helping them?"
+          }
+        ]
+      },
+      step_7: {
+        stepNum: 8,
+        badge: "Scenario 7 of 12",
+        isEmergency: false,
+        title: "Step 7: Attracting Pollinators & Biodiversity",
+        desc: "Blossoms are opening across your garden, yet you notice very few bees or hoverflies visiting yet. How do you invite nature's helpers?",
+        choices: [
+          {
+            text: "Add a shallow bee water dish with landing pebbles and tuck flowering borage and dill nearby.",
+            cost: 5,
+            pts: 3,
+            next: "step_8",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Bees need safe drinking spots with pebbles so they don't drown, and borage flowers refill with nectar every few minutes!",
+            discussion: "Why should a water dish for bees and butterflies always have small stones or marbles inside?"
+          },
+          {
+            text: "Build a small solitary-bee hotel from hollow bamboo stems in a sunny, sheltered spot.",
+            cost: 10,
+            pts: 2,
+            next: "step_8",
+            fb: "<b>Great (+2 ⭐)!</b> Mason bees and leafcutter bees are gentle super-pollinators that love hollow reeds.",
+            discussion: "Did you know most wild bee species live alone rather than in large hives?"
+          },
+          {
+            text: "Leave a small sunny patch of clover blooming on the lawn edge for visiting bumblebees.",
+            cost: 0,
+            pts: 1,
+            next: "step_8",
+            fb: "<b>Good (+1 ⭐)!</b> Zero cost and hugely appreciated by hungry bumblebees!",
+            discussion: "How have attitudes toward clover lawns changed in recent years?"
+          },
+          {
+            text: "Mow down every single wildflower nearby and spray scented mosquito fogger across the blooms.",
+            cost: 15,
+            pts: -1,
+            next: "step_8",
+            fb: "<b>Misstep (-1 ⭐):</b> Yard foggers wipe out bees, butterflies, and ladybugs right when your plants need pollination most!",
+            discussion: "How can homeowners reduce mosquitoes without harming bees and butterflies?"
+          }
+        ]
+      },
+      step_8: {
+        stepNum: 9,
+        badge: "Scenario 8 of 12",
+        isEmergency: false,
+        title: "Step 8: The Neighbor's Overhanging Branches",
+        desc: "Your friendly neighbor, Sam, has a fast-growing willow whose branches now stretch over your fence, blocking afternoon sun from half your garden.",
+        prompt: "How do you handle this social situation in polite, natural B1 English?",
+        choices: [
+          {
+            text: "Chat warmly over the fence: 'Hey Sam! Your willow looks super healthy—would you mind if I trimmed the branches hanging over my garden bed? Happy to share some fresh harvest with you!'",
+            cost: 0,
+            pts: 3,
+            next: "emergency_2",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Tactful B1 communication! Complimenting first, asking politely ('Would you mind if...?'), and offering a small harvest gift builds a wonderful friendship.",
+            discussion: "Why does starting with a friendly compliment make asking a neighbor for a favor much easier?"
+          },
+          {
+            text: "Knock on Sam's door and ask if you can coordinate a quick weekend trim together.",
+            cost: 0,
+            pts: 2,
+            next: "emergency_2",
+            fb: "<b>Great (+2 ⭐)!</b> Respectful and neighborly—talking in person prevents any misunderstandings.",
+            discussion: "What are the polite norms around overhanging tree branches between neighbors where you live?"
+          },
+          {
+            text: "Rearrange your potted plants into the sunniest corner without saying anything to Sam.",
+            cost: 0,
+            pts: 1,
+            next: "emergency_2",
+            fb: "<b>Good (+1 ⭐)!</b> Peaceful adaptation, though a friendly chat with Sam would open up your whole yard again.",
+            discussion: "When is it better to adapt quietly versus bringing up a minor issue politely?"
+          },
+          {
+            text: "Saw off huge branches without asking and toss all the heavy brush back over Sam's fence.",
+            cost: 0,
+            pts: -1,
+            next: "emergency_2",
+            fb: "<b>Misstep (-1 ⭐):</b> Tossing branches into a neighbor's yard without talking first sparks instant neighborhood conflict!",
+            discussion: "How can poor communication turn a tiny garden issue into a long-term dispute?"
+          }
+        ]
+      },
+
+      // --- EMERGENCY 2 (Step 10 of 14) ---
+      emergency_2: {
+        stepNum: 10,
+        badge: "🚨 EMERGENCY 2 OF 2",
+        isEmergency: true,
+        title: "EMERGENCY 2: Severe Aphid & Powdery Mildew Outbreak!",
+        desc: "During a humid week, thousands of green aphids swarm your tender stems while white powdery mildew spreads across the leaves! If unchecked, your crop will collapse within days.",
+        prompt: "Bees are actively visiting nearby blossoms. How do you defeat the outbreak safely?",
+        choices: [
+          {
+            text: "Prune the worst mildewed leaves into the trash (not compost), then release live ladybugs at dusk to devour the aphids.",
+            cost: 15,
+            pts: 3,
+            next: "step_9",
+            fb: "<b>EMERGENCY SURVIVED (+3 ⭐)!</b> Ecological mastery! Trashing mildewed leaves stops fungal spores, and releasing ladybugs at dusk ensures they stay and eat hundreds of aphids overnight.",
+            discussion: "Why should diseased, mildewed leaves go in the trash rather than a home compost pile?"
+          },
+          {
+            text: "Spray affected stems in the early evening with a mild organic insecticidal soap and diluted neem/garlic solution.",
+            cost: 5,
+            pts: 2,
+            next: "step_9",
+            fb: "<b>EMERGENCY SURVIVED (+2 ⭐)!</b> Smart targeted action! Applying organic soap spray in the evening protects daytime bees while suffocating soft-bodied aphids.",
+            discussion: "Why is spraying even organic treatments at dusk safer for bees than spraying at midday?"
+          },
+          {
+            text: "Blast aphids off the stems with a firm morning water jet and thin crowded leaves to boost dry airflow.",
+            cost: 0,
+            pts: 1,
+            next: "step_9",
+            fb: "<b>EMERGENCY SURVIVED (+1 ⭐)!</b> Zero-cost mechanical control! Once knocked to the ground, wingless aphids struggle to climb back up.",
+            discussion: "How does improving airflow between leaves help stop fungal diseases like powdery mildew?"
+          },
+          {
+            text: "Douse every blooming flower in broad-spectrum toxic synthetic pesticide at noon under blazing sun.",
+            cost: 10,
+            pts: -1,
+            type: "gameover",
+            fb: "<b>GAME OVER (-1 ⭐):</b> Spraying broad-spectrum poison onto open blooms at noon wipes out local bee colonies, burns your leaves in the sun, and contaminates your garden!",
+            discussion: "Why are broad-spectrum synthetic pesticides especially dangerous when sprayed on open flowers?"
+          }
+        ]
+      },
+
+      // --- LATE-SEASON & HARVEST SCENARIOS (Steps 11, 12, 13, 14 of 14) ---
+      step_9: {
+        stepNum: 11,
+        badge: "Scenario 9 of 12",
+        isEmergency: false,
+        title: "Step 9: Surviving a July Heatwave & Drought",
+        desc: "A sudden 36°C (97°F) heatwave strikes with zero rain in the 10-day forecast. Leaves begin drooping by afternoon.",
+        choices: [
+          {
+            text: "Rig up breathable 40% shade cloth over the hottest hours and top up mulch around every root zone.",
+            cost: 10,
+            pts: 3,
+            next: "step_10",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Shade cloth drops leaf temperatures by up to 6°C and prevents blossoms from dropping in extreme heat!",
+            discussion: "Why do plants sometimes droop during a hot afternoon even when the soil is still moist?"
+          },
+          {
+            text: "Move potted plants into afternoon shade and give deep, slow root soakings at dawn.",
+            cost: 0,
+            pts: 2,
+            next: "step_10",
+            fb: "<b>Great (+2 ⭐)!</b> Smart and free! Dawn watering lets plants hydrate fully before the sun peaks.",
+            discussion: "What is the difference between a quick surface sprinkle and a 'deep root soaking'?"
+          },
+          {
+            text: "Collect rinse water from washing vegetables in the kitchen ('greywater') to hydrate thirsty beds.",
+            cost: 0,
+            pts: 1,
+            next: "step_10",
+            fb: "<b>Good (+1 ⭐)!</b> Eco-friendly water conservation! Unsalted kitchen rinse water is great during a drought.",
+            discussion: "What are some simple ways households can reuse water safely during a drought?"
+          },
+          {
+            text: "Leave everything exposed in dry soil while going away for a four-day weekend without asking anyone to water.",
+            cost: 0,
+            pts: -1,
+            next: "step_10",
+            fb: "<b>Misstep (-1 ⭐):</b> Four days of 36°C heat without water or mulch severely wilts summer crops—always ask a neighbor or set up drip bottles!",
+            discussion: "How can gardeners keep potted plants watered while traveling for a few days?"
+          }
+        ]
+      },
+      step_10: {
+        stepNum: 12,
+        badge: "Scenario 10 of 12",
+        isEmergency: false,
+        title: "Step 10: Managing Persistent Summer Weeds",
+        desc: "After a brief summer thunderstorm, fast-growing weeds pop up between your plants, competing for water and nutrients.",
+        choices: [
+          {
+            text: "Hand-pull weeds right after the rain while the soil is soft—getting the full taproot before they set seed.",
+            cost: 0,
+            pts: 3,
+            next: "step_11",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Gardeners have a saying: 'One year's seeds, seven years' weeds!' Pulling taproots in damp soil is effortless and permanent.",
+            discussion: "Why is it much easier to pull weeds right after rain than when the ground is dry?"
+          },
+          {
+            text: "Lay overlapping sheets of plain brown cardboard covered with woodchips along the garden paths.",
+            cost: 5,
+            pts: 2,
+            next: "step_11",
+            fb: "<b>Great (+2 ⭐)!</b> 'Sheet mulching' smothers weeds in the dark while decomposing into rich humus.",
+            discussion: "How does blocking sunlight stop weeds from growing without using chemicals?"
+          },
+          {
+            text: "Slice young weeds just below the soil surface with a sharp hoe on a dry morning.",
+            cost: 0,
+            pts: 1,
+            next: "step_11",
+            fb: "<b>Good (+1 ⭐)!</b> Fast and effective—severed weed tops dry out quickly in the sun.",
+            discussion: "Are all wild plants in a garden bad, or can some 'weeds' (like dandelions) actually be useful?"
+          },
+          {
+            text: "Wait until all the weeds produce thousands of fluffy seeds, then mow them across your beds.",
+            cost: 0,
+            pts: -1,
+            next: "step_11",
+            fb: "<b>Misstep (-1 ⭐):</b> Mowing mature weeds scatters thousands of seeds across your entire garden for next spring!",
+            discussion: "Why should you never put weeds that already have ripe seeds into a cold compost bin?"
+          }
+        ]
+      },
+      step_11: {
+        stepNum: 13,
+        badge: "Scenario 11 of 12",
+        isEmergency: false,
+        title: "Step 11: Peak Harvest & Seed Saving",
+        desc: "Late summer arrives and your garden is overflowing with ripe produce, fragrant blooms, and aromatic herbs!",
+        choices: [
+          {
+            text: "Harvest regularly in the cool morning to encourage continuous production, and save seeds from your healthiest plant.",
+            cost: 0,
+            pts: 3,
+            next: "step_12",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Regular harvesting signals plants to keep producing, and saving heirloom seeds gives you free, locally adapted plants next year!",
+            discussion: "Why do many vegetables, herbs, and flowers produce MORE when you harvest them regularly?"
+          },
+          {
+            text: "Dry bundles of herbs and flowers upside down in an airy room and label jars with harvest dates.",
+            cost: 5,
+            pts: 2,
+            next: "step_12",
+            fb: "<b>Great (+2 ⭐)!</b> Preserving your harvest extends the joy of your garden right through winter!",
+            discussion: "What methods do people use to preserve summer herbs, fruits, or vegetables for winter?"
+          },
+          {
+            text: "Host an informal backyard tasting swap with Sam and a few friends to trade surplus harvests.",
+            cost: 5,
+            pts: 1,
+            next: "step_12",
+            fb: "<b>Good (+1 ⭐)!</b> Community harvest swaps turn gardening into a joyful social tradition.",
+            discussion: "What would you bring to a neighborhood harvest swap?"
+          },
+          {
+            text: "Leave ripe produce rotting on the stems until slugs and wasps take over the beds.",
+            cost: 0,
+            pts: -1,
+            next: "step_12",
+            fb: "<b>Misstep (-1 ⭐):</b> Overripe, rotting fruit attracts pests and tells the plant its lifecycle is finished, halting new growth.",
+            discussion: "Why is cleaning up fallen or overripe fruit important for garden hygiene?"
+          }
+        ]
+      },
+      step_12: {
+        stepNum: 14,
+        badge: "Scenario 12 of 12",
+        isEmergency: false,
+        title: "Step 12: The Grand Autumn Finale & Community Impact",
+        desc: "The growing season is wrapping up, and your garden has been a huge success. How do you close out the season and put the beds to rest for winter?",
+        choices: [
+          {
+            text: "Donate half your harvest to the community food pantry, sell artisanal bundles at the farmers' market (+$45), and tuck the beds under autumn leaf mulch.",
+            cost: -45,
+            pts: 3,
+            next: "end",
+            fb: "<b>Outstanding (+3 ⭐)!</b> Generosity, smart budgeting (+$45), and winter soil protection—you completed the full ecological and community cycle!",
+            discussion: "How can community and home gardens help fight food insecurity in local neighborhoods?"
+          },
+          {
+            text: "Set up a cheerful Saturday stall at the local farmers' market, earning +$75 while sharing gardening tips with neighbors.",
+            cost: -75,
+            pts: 2,
+            next: "end",
+            fb: "<b>Great (+2 ⭐)!</b> Fantastic entrepreneurial spirit (+$75)! Your careful organic practices paid off handsomely.",
+            discussion: "Would you enjoy selling homegrown produce or handmade bouquets at a weekend market?"
+          },
+          {
+            text: "Gift fresh baskets to neighbors, save seeds for next spring, and sow a winter cover crop to protect the soil.",
+            cost: 0,
+            pts: 2,
+            next: "end",
+            fb: "<b>Great (+2 ⭐)!</b> Sowing a winter cover crop prevents soil erosion and adds natural nitrogen for next spring!",
+            discussion: "What is a 'cover crop' (green manure), and how does it protect bare soil over winter?"
+          },
+          {
+            text: "Leave plastic pots scattered across the yard and leave bare soil uncovered to erode in winter storms.",
+            cost: 0,
+            pts: -1,
+            next: "end",
+            fb: "<b>Misstep (-1 ⭐):</b> Leaving soil bare all winter washes away precious topsoil and nutrients—even a simple layer of fallen leaves protects the earth!",
+            discussion: "What are three simple tasks every gardener should do in autumn to prepare for spring?"
+          }
+        ]
+      }
+    };
+
+    // ==========================================
+    // 3. GAMEPLAY STATE & ENGINE
+    // ==========================================
+    let currentStepKey = "step_1";
+    let score = 0;
+    let budget = 100;
+    let stepResolved = false;
+    let scenariosCleared = 0;
+    let emergenciesSurvived = 0;
+    let preEmergencySnapshot = null;
+
+    // DOM Elements
+    const landingScreen = document.getElementById("landingScreen");
+    const gameWindow = document.getElementById("gameWindow");
+    const gameOverWindow = document.getElementById("gameOverWindow");
+    const debriefWindow = document.getElementById("debriefWindow");
+
+    const stepCounterDisplay = document.getElementById("stepCounterDisplay");
+    const scoreDisplay = document.getElementById("scoreDisplay");
+    const budgetDisplay = document.getElementById("budgetDisplay");
+    const progressFill = document.getElementById("progressFill");
+
+    const stepBadge = document.getElementById("stepBadge");
+    const pathLabel = document.getElementById("pathLabel");
+    const emergencyAlert = document.getElementById("emergencyAlert");
+    const stepTitle = document.getElementById("stepTitle");
+    const stepDesc = document.getElementById("stepDesc");
+    const choiceList = document.getElementById("choiceList");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const discussionBox = document.getElementById("discussionBox");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function updateHeaderStats(progressLabelText, stepNumberForBar) {
+      stepCounterDisplay.textContent = progressLabelText;
+      scoreDisplay.textContent = score;
+      budgetDisplay.textContent = `$${budget}`;
+      const pct = Math.min(100, Math.max(0, Math.round((stepNumberForBar / TOTAL_STEPS) * 100)));
+      progressFill.style.width = `${pct}%`;
+    }
+
+    function showOnlyScreen(screenName) {
+      landingScreen.style.display = screenName === "landing" ? "block" : "none";
+      gameWindow.style.display = screenName === "game" ? "block" : "none";
+      gameOverWindow.style.display = screenName === "gameover" ? "block" : "none";
+      debriefWindow.style.display = screenName === "debrief" ? "block" : "none";
+    }
+
+    function startGame() {
+      currentStepKey = "step_1";
+      score = warmupBonusAwarded ? 5 : 0;
+      budget = 100;
+      stepResolved = false;
+      scenariosCleared = 0;
+      emergenciesSurvived = 0;
+      preEmergencySnapshot = null;
+      pathLabel.textContent = "All Garden Tracks";
+
+      showOnlyScreen("game");
+      loadStep();
+    }
+
+    function loadStep() {
+      const step = gameData[currentStepKey];
+      if (!step) {
+        showDebrief();
+        return;
+      }
+
+      stepResolved = false;
+
+      if (step.isEmergency) {
+        // Save snapshot so retrying an emergency restores exact pre-emergency state fairly
+        preEmergencySnapshot = {
+          stepKey: currentStepKey,
+          score: score,
+          budget: budget,
+          scenariosCleared: scenariosCleared,
+          emergenciesSurvived: emergenciesSurvived
+        };
+        gameWindow.classList.add("emergency-mode");
+        stepBadge.classList.add("emergency-badge");
+        emergencyAlert.style.display = "flex";
+      } else {
+        gameWindow.classList.remove("emergency-mode");
+        stepBadge.classList.remove("emergency-badge");
+        emergencyAlert.style.display = "none";
+      }
+
+      stepBadge.textContent = step.badge;
+      stepTitle.textContent = step.title;
+      stepDesc.textContent = step.desc;
+      updateHeaderStats(step.badge, step.stepNum - 1);
+
+      choiceList.innerHTML = "";
+      feedbackBox.style.display = "none";
+      feedbackBox.className = "feedback";
+      discussionBox.style.display = "none";
+      nextBtn.style.display = "none";
+
+      const shuffledChoices = shuffleArray(step.choices);
+
+      shuffledChoices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+
+        const canAfford = choice.cost <= 0 || budget >= choice.cost;
+        btn.disabled = !canAfford;
+
+        let tagClass = "cost-tag";
+        let tagText = `$${choice.cost}`;
+        if (choice.cost < 0) {
+          tagClass = "profit-tag";
+          tagText = `+$${Math.abs(choice.cost)}`;
+        } else if (choice.cost === 0) {
+          tagClass = "free-tag";
+          tagText = "Free ($0)";
+        }
+
+        const textSpan = document.createElement("span");
+        textSpan.innerHTML = `${choice.text}${
+          !canAfford ? ' <strong style="color:var(--danger);">(Insufficient budget)</strong>' : ""
+        }`;
+
+        const priceSpan = document.createElement("span");
+        priceSpan.className = `price-tag ${tagClass}`;
+        priceSpan.textContent = tagText;
+
+        btn.appendChild(textSpan);
+        btn.appendChild(priceSpan);
+        btn.addEventListener("click", () => selectChoice(choice, btn, step));
+        choiceList.appendChild(btn);
+      });
+
+      gameWindow.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function selectChoice(choice, clickedBtn, step) {
+      if (stepResolved || clickedBtn.disabled) return;
+      stepResolved = true;
+
+      if (choice.trackName) {
+        pathLabel.textContent = choice.trackName;
+      }
+
+      budget -= choice.cost;
+      score += choice.pts;
+
+      const allBtns = choiceList.querySelectorAll(".choice-btn");
+      allBtns.forEach((b) => {
+        b.disabled = true;
+      });
+      clickedBtn.classList.add("selected-choice");
+
+      if (choice.type === "gameover") {
+        updateHeaderStats("Game Over", step.stepNum);
+        triggerGameOver(choice, step);
+        return;
+      }
+
+      if (step.isEmergency) {
+        emergenciesSurvived += 1;
+      } else {
+        scenariosCleared += 1;
+      }
+
+      updateHeaderStats(step.badge, step.stepNum);
+
+      feedbackBox.innerHTML = choice.fb;
+      feedbackBox.className = "feedback";
+      if (choice.pts === 1) {
+        feedbackBox.classList.add("feedback-warn");
+      } else if (choice.pts < 0) {
+        feedbackBox.classList.add("feedback-danger");
+      }
+      feedbackBox.style.display = "block";
+
+      if (choice.discussion) {
+        discussionBox.innerHTML = `<strong>💬 B1 Discussion Prompt:</strong> ${choice.discussion}`;
+        discussionBox.style.display = "block";
+      }
+
+      currentStepKey = choice.next;
+      nextBtn.textContent =
+        currentStepKey === "end" ? "View Final Harvest Results 🌻 →" : "Continue →";
+      nextBtn.style.display = "block";
+      feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function triggerGameOver(choice, step) {
+      showOnlyScreen("gameOver");
+      const content = document.getElementById("gameOverContent");
+      content.innerHTML = `
+        <h3 style="margin-top:0; color:var(--danger);">${step.title}</h3>
+        <p>${choice.fb}</p>
+        <div style="background:#ffffff; border-left:5px solid var(--green-mid); padding:14px 16px; border-radius:8px; margin:16px 0;">
+          <strong>🌱 Encouraging Coach Note:</strong> Don't be discouraged! Real-world gardening and environmental decisions have high stakes, and learning from mistakes here builds both your ecological instincts and your B1 English confidence. Review the feedback above, discuss what went wrong, and try this emergency again!
+        </div>
+        <div class="summary-pills">
+          <span class="summary-pill">⭐ Stars: ${score}</span>
+          <span class="summary-pill">💰 Budget: $${budget}</span>
+          <span class="summary-pill">🌿 Scenarios Cleared: ${scenariosCleared} / 12</span>
+        </div>
+      `;
+    }
+
+    function retryEmergency() {
+      if (!preEmergencySnapshot) {
+        resetGame();
+        return;
+      }
+      currentStepKey = preEmergencySnapshot.stepKey;
+      score = preEmergencySnapshot.score;
+      budget = preEmergencySnapshot.budget;
+      scenariosCleared = preEmergencySnapshot.scenariosCleared;
+      emergenciesSurvived = preEmergencySnapshot.emergenciesSurvived;
+
+      showOnlyScreen("game");
+      loadStep();
+    }
+
+    function nextStep() {
+      if (!stepResolved) return;
+      if (currentStepKey === "end") {
+        showDebrief();
+      } else {
+        loadStep();
+      }
+    }
+
+    function showDebrief() {
+      showOnlyScreen("debrief");
+      updateHeaderStats("Completed!", TOTAL_STEPS);
+
+      let rankTitle = "";
+      let rankMessage = "";
+
+      if (score >= 36) {
+        rankTitle = "🏆 Master Ecological Gardener & Crisis Hero!";
+        rankMessage =
+          "Incredible work! You combined sustainable soil care, smart budgeting, neighborly B1 diplomacy, and calm crisis leadership. Your garden flourished and your community benefited too!";
+      } else if (score >= 25) {
+        rankTitle = "🌻 Thriving Gardener & Steady Problem-Solver!";
+        rankMessage =
+          "Fantastic season! You protected your plants through frost and pests, made thoughtful decisions, and brought in a healthy harvest. Try another garden track next time to explore new vocabulary!";
+      } else if (score >= 14) {
+        rankTitle = "🌿 Dedicated Grower — Solid Harvest!";
+        rankMessage =
+          "Well done completing all 12 scenarios and surviving both emergencies! You're building strong instincts for sustainable gardening and B1 English decision-making. Replay to experiment with different strategies!";
+      } else {
+        rankTitle = "🌱 Resilient Apprentice — Keep Growing!";
+        rankMessage =
+          "You made it through all 12 scenarios and both emergencies—great perseverance! Every gardener learns through trial and error. Review the B1 glossary below and play again to boost your Star score!";
+      }
+
+      let vocabHTML = `<div class="vocab-section"><h3 style="margin-top:0; color:var(--green-dark);">📖 B1 Garden & Ecology Vocabulary Review:</h3><div class="vocab-grid">`;
+      b1Vocabulary.forEach((v) => {
+        vocabHTML += `<div class="vocab-item"><b>${v.word}:</b> ${v.def}</div>`;
+      });
+      vocabHTML += `</div></div>`;
+
+      document.getElementById("debriefContent").innerHTML = `
+        <h3 style="color:var(--green-dark); margin-top:0;">${rankTitle}</h3>
+        <div class="summary-pills">
+          <span class="summary-pill">⭐ Final Stars: ${score}</span>
+          <span class="summary-pill">💰 Remaining Budget: $${budget}</span>
+          <span class="summary-pill">🌿 Scenarios: ${scenariosCleared} / 12</span>
+          <span class="summary-pill">🚨 Emergencies Survived: ${emergenciesSurvived} / 2</span>
+        </div>
+        <p>${rankMessage}</p>
+        <div style="background:var(--green-pale); padding:14px 16px; border-radius:8px; border-left:4px solid var(--green-dark);">
+          <strong>🗣️ Final Reflection Question:</strong> Which decision in your garden season was the hardest to make, and what new B1 gardening word will you remember most?
+        </div>
+        ${vocabHTML}
+      `;
+    }
+
+    function resetGame() {
+      initWarmup();
+      updateHeaderStats("Warm-Up", 0);
+      showOnlyScreen("landing");
+    }
+
+    // Event Listeners
+    document.getElementById("checkGapBtn").addEventListener("click", checkGapFillAnswers);
+    document.getElementById("resetWarmupBtn").addEventListener("click", initWarmup);
+    document.getElementById("startGameBtn").addEventListener("click", startGame);
+    nextBtn.addEventListener("click", nextStep);
+    document.getElementById("retryEmergencyBtn").addEventListener("click", retryEmergency);
+    document.getElementById("restartFullBtn").addEventListener("click", resetGame);
+    document.getElementById("playAgainBtn").addEventListener("click", resetGame);
+
+    // Initialize Warm-Up on page load
+    initWarmup();
+  </script>
 </body>
 </html>

@@ -3,248 +3,678 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Great Village Stitch-Off</title>
-    
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <title>The Great Village Stitch-Off — Interactive ESL Decision Game</title>
+
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Source+Sans+3:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+
     <style>
         :root {
             --wool-purple: #6d4c7d;
+            --wool-purple-dark: #533861;
             --soft-cream: #f9f7f2;
-            --yarn-pink: #e9858b;
+            --yarn-pink: #d96b73;
+            --yarn-pink-light: #fdf0f1;
             --gold: #d4af37;
+            --gold-pale: #fcf7e6;
+            --sage: #3b7a57;
+            --sage-pale: #eaf5ee;
             --dark-yarn: #2c2c2c;
-            --danger: #e74c3c;
+            --muted-yarn: #5c5852;
+            --danger: #c0392b;
+            --danger-pale: #fdf2f2;
+            --border-soft: #dfd9ce;
+        }
+
+        * {
+            box-sizing: border-box;
         }
 
         body {
             font-family: 'Source Sans 3', Arial, sans-serif;
-            background-color: #d1ccc0;
+            background-color: #d6d0c4;
+            background-image: radial-gradient(#c5beb0 1px, transparent 1px);
+            background-size: 18px 18px;
             color: var(--dark-yarn);
             margin: 0;
+            padding: 24px 12px;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             min-height: 100vh;
         }
 
         #game-container {
-            width: 90%;
-            max-width: 800px;
+            width: 100%;
+            max-width: 840px;
             background: var(--soft-cream);
             border: 8px double var(--wool-purple);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border-radius: 22px;
+            padding: 2rem 2.2rem;
+            box-shadow: 0 16px 42px rgba(44, 44, 44, 0.22);
         }
 
         h1 {
             font-family: 'Cherry Bomb One', cursive;
-            font-size: clamp(2rem, 8vw, 3rem);
+            font-size: clamp(2rem, 6vw, 2.9rem);
             text-align: center;
             color: var(--wool-purple);
-            margin-top: 0;
+            margin: 0 0 0.5rem 0;
+            letter-spacing: 0.5px;
         }
 
-        .stats-bar {
+        .subtitle-badge {
+            display: inline-block;
+            background: var(--wool-purple);
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .intro-text {
+            text-align: center;
+            font-size: 1.12rem;
+            line-height: 1.6;
+            color: var(--dark-yarn);
+            max-width: 680px;
+            margin: 0 auto 1.5rem auto;
+        }
+
+        /* ── WARM-UP PANEL ── */
+        .warmup-card {
+            background: #ffffff;
+            border: 2px dashed var(--wool-purple);
+            border-radius: 16px;
+            padding: 1.4rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .warmup-header {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
-            background: var(--wool-purple);
-            color: white;
-            padding: 0.7rem 1rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-            font-weight: bold;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
         }
 
-        .question-box {
-            background: #fff;
-            padding: 1.5rem;
-            border-radius: 10px;
-            margin-bottom: 1.5rem;
-            font-size: 1.2rem;
-            border-left: 6px solid var(--yarn-pink);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        .warmup-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: var(--wool-purple);
         }
 
-        .options-grid {
+        .bonus-pill {
+            background: var(--gold-pale);
+            border: 1px solid var(--gold);
+            color: #7c5e08;
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .bonus-pill.unlocked {
+            background: var(--sage-pale);
+            border-color: var(--sage);
+            color: var(--sage);
+        }
+
+        .warmup-instructions {
+            margin: 0 0 12px 0;
+            font-size: 0.98rem;
+            color: var(--muted-yarn);
+        }
+
+        .match-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1rem;
+            grid-template-columns: 1fr 1.85fr;
+            gap: 12px;
+            margin-bottom: 10px;
         }
 
-        button {
-            background: var(--wool-purple);
-            color: white;
-            border: none;
-            padding: 1.2rem;
+        .match-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .vocab-chip,
+        .def-chip {
+            background: var(--soft-cream);
+            color: var(--dark-yarn);
+            border: 2px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 9px 13px;
+            font-size: 0.95rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            font-family: inherit;
+            line-height: 1.35;
+        }
+
+        .vocab-chip {
+            font-weight: 700;
+            color: var(--wool-purple);
+        }
+
+        .vocab-chip:hover:not(:disabled),
+        .def-chip:hover:not(:disabled) {
+            border-color: var(--wool-purple);
+            background: #f3edf7;
+            transform: none;
+        }
+
+        .vocab-chip.selected,
+        .def-chip.selected {
+            border-color: var(--gold);
+            background: var(--gold-pale);
+            box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.25);
+        }
+
+        .vocab-chip.matched,
+        .def-chip.matched {
+            border-color: var(--sage);
+            background: var(--sage-pale);
+            color: #1f4d34;
+            cursor: default;
+            opacity: 1;
+        }
+
+        .vocab-chip.wrong,
+        .def-chip.wrong {
+            border-color: var(--danger);
+            background: var(--danger-pale);
+        }
+
+        .warmup-feedback {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--wool-purple);
+            min-height: 22px;
+            margin-bottom: 12px;
+        }
+
+        .gap-section {
+            border-top: 1px solid var(--border-soft);
+            padding-top: 14px;
+            margin-top: 8px;
+        }
+
+        .gap-section h3 {
+            margin: 0 0 10px 0;
+            font-size: 1.05rem;
+            color: var(--wool-purple);
+        }
+
+        .gap-item {
+            background: var(--soft-cream);
+            border: 1px solid var(--border-soft);
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 8px;
+            font-size: 0.96rem;
+            line-height: 1.5;
+        }
+
+        .gap-select {
+            padding: 4px 8px;
+            border-radius: 6px;
+            border: 2px solid #bfb6c7;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: var(--wool-purple);
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .gap-select.ok {
+            border-color: var(--sage);
+            background: var(--sage-pale);
+            color: #1f4d34;
+        }
+
+        .gap-select.bad {
+            border-color: var(--danger);
+            background: var(--danger-pale);
+            color: var(--danger);
+        }
+
+        .warmup-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-mini {
+            background: #ffffff;
+            color: var(--wool-purple);
+            border: 2px solid var(--wool-purple);
+            padding: 7px 14px;
             border-radius: 8px;
+            font-size: 0.9rem;
             font-weight: 700;
             cursor: pointer;
-            transition: 0.2s ease;
+        }
+
+        .btn-mini:hover {
+            background: #f3edf7;
+            transform: none;
+        }
+
+        /* ── STATS & PROGRESS BAR ── */
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: var(--wool-purple);
+            color: #ffffff;
+            padding: 0.75rem 1.1rem;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            font-weight: 700;
             font-size: 1rem;
         }
 
-        button:hover:not(:disabled) {
-            transform: scale(1.02);
+        .row-badge {
+            background: rgba(255, 255, 255, 0.18);
+            padding: 3px 11px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+        }
+
+        .stitch-progress {
+            width: 100%;
+            height: 8px;
+            background: #e2dcd0;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 1.3rem;
+        }
+
+        .stitch-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--wool-purple), var(--yarn-pink));
+            transition: width 0.4s ease;
+        }
+
+        /* ── QUESTION & 2x2 OPTIONS GRID ── */
+        .question-box {
+            background: #ffffff;
+            padding: 1.4rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.3rem;
+            font-size: 1.18rem;
+            font-weight: 600;
+            line-height: 1.5;
+            border-left: 6px solid var(--yarn-pink);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Explicit 2x2 Grid so 4 buttons never wrap into 3+1 */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+
+        button.primary-btn,
+        .options-grid button {
+            background: var(--wool-purple);
+            color: #ffffff;
+            border: 2px solid transparent;
+            padding: 1.15rem 1.2rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+            font-size: 1.02rem;
+            font-family: inherit;
+            line-height: 1.4;
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(109, 76, 125, 0.18);
+        }
+
+        .options-grid button:hover:not(:disabled) {
+            transform: translateY(-2px);
             background: var(--yarn-pink);
+            box-shadow: 0 6px 14px rgba(217, 107, 115, 0.28);
         }
 
-        button:disabled {
-            opacity: 0.5;
+        .options-grid button:disabled {
+            opacity: 0.55;
             cursor: not-allowed;
+            transform: none;
         }
 
+        .options-grid button.chosen-option {
+            opacity: 1;
+            background: var(--wool-purple-dark);
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+        }
+
+        /* ── EXTENDED FEEDBACK CARD ── */
         .feedback {
             display: none;
             margin-top: 1.5rem;
-            padding: 1.5rem;
-            border-radius: 8px;
-            background: #fdf2f2;
+            padding: 1.4rem 1.5rem;
+            border-radius: 12px;
+            background: #ffffff;
             border: 2px solid var(--gold);
-            animation: fadeIn 0.4s;
+            border-left: 7px solid var(--sage);
+            animation: fadeIn 0.35s ease;
         }
 
-        .penalty { border-color: var(--danger); color: var(--danger); }
+        .feedback.penalty {
+            border-color: var(--danger);
+            border-left-color: var(--danger);
+            background: var(--danger-pale);
+        }
 
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .fb-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
 
-        #result-screen { display: none; text-align: center; }
-        
+        .fb-badge {
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 3px 11px;
+            border-radius: 20px;
+            background: var(--sage-pale);
+            color: var(--sage);
+        }
+
+        .feedback.penalty .fb-badge {
+            background: #fadbd8;
+            color: var(--danger);
+        }
+
+        .fb-main {
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+            line-height: 1.58;
+            color: var(--dark-yarn);
+        }
+
+        .feedback.penalty .fb-main {
+            color: #78281f;
+        }
+
+        .fb-subbox {
+            background: var(--soft-cream);
+            border-radius: 8px;
+            padding: 10px 13px;
+            margin-top: 8px;
+            font-size: 0.95rem;
+            line-height: 1.48;
+            color: var(--dark-yarn);
+            border-left: 3px solid var(--wool-purple);
+        }
+
+        .fb-subbox.discussion {
+            border-left-color: var(--yarn-pink);
+        }
+
+        #next-btn {
+            width: 100%;
+            margin-top: 1.1rem;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: var(--gold);
+            color: #1f1a10;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.18s ease;
+        }
+
+        #next-btn:hover {
+            background: #c49f2b;
+        }
+
+        #next-btn.retry-style {
+            background: var(--danger);
+            color: #ffffff;
+        }
+
+        #next-btn.retry-style:hover {
+            background: #a93226;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── RESULT SCREEN ── */
+        #result-screen {
+            display: none;
+            text-align: center;
+        }
+
         .score-formula {
             background: rgba(109, 76, 125, 0.1);
-            padding: 15px;
+            padding: 16px;
             margin: 20px 0;
-            border-radius: 10px;
-            font-size: 1.2rem;
+            border-radius: 12px;
+            font-size: 1.18rem;
+            border: 1px solid rgba(109, 76, 125, 0.25);
+        }
+
+        .glossary-review {
+            text-align: left;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.3rem 1.5rem;
+            margin-top: 1.3rem;
+            border: 2px solid var(--border-soft);
+        }
+
+        .glossary-review h3 {
+            margin: 0 0 12px 0;
+            color: var(--wool-purple);
+        }
+
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .glossary-card {
+            background: var(--soft-cream);
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-size: 0.93rem;
+            line-height: 1.4;
+        }
+
+        .glossary-card strong {
+            color: var(--wool-purple);
         }
 
         .restart-btn {
             background: var(--yarn-pink);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 1.1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
             width: 100%;
             margin-top: 20px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .restart-btn:hover {
+            background: #c75860;
+        }
+
+        @media (max-width: 580px) {
+            #game-container {
+                padding: 1.3rem 1.1rem;
+            }
+            .match-grid,
+            .options-grid,
+            .glossary-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <!-- START SCREEN + VOCABULARY WARM-UP -->
     <div id="start-screen">
-        <h1>THE GREAT VILLAGE STITCH-OFF</h1>
-        <p style="text-align: center; font-size: 1.2rem;">Our town's knitting legacy is in your hands. You have a modest community budget and a hall full of expectations. Can you host the perfect International Knitting Festival?</p>
-        <button style="width: 100%; font-size: 1.5rem; margin-top: 20px;" onclick="startGame()">OPEN THE WOOL BASKET</button>
+        <div style="text-align: center;">
+            <span class="subtitle-badge">🧶 B1/B2 Interactive Festival Challenge</span>
+            <h1>THE GREAT VILLAGE STITCH-OFF</h1>
+        </div>
+        <p class="intro-text">
+            Our town's knitting legacy is in your hands. You have a modest community budget and a hall full of expectations. Can you host the perfect International Knitting Festival?
+        </p>
+
+        <!-- WARM-UP ACTIVITY -->
+        <div class="warmup-card">
+            <div class="warmup-header">
+                <h2>📚 Warm-Up: Knitting &amp; Festival Vocabulary</h2>
+                <span class="bonus-pill" id="warmup-bonus-badge">Complete for +3 Bonus Yarn Points!</span>
+            </div>
+            <p class="warmup-instructions">
+                <strong>Step 1 — Match the Words:</strong> Click a <strong>term</strong> on the left, then click its matching <strong>definition</strong> on the right.
+            </p>
+
+            <div class="match-grid">
+                <div class="match-col" id="warmup-terms"></div>
+                <div class="match-col" id="warmup-defs"></div>
+            </div>
+            <div class="warmup-feedback" id="match-feedback" aria-live="polite">Matched: 0 / 8 words</div>
+
+            <div class="gap-section">
+                <h3>Step 2 — Quick Context Check (Choose the best word for each sentence):</h3>
+                <div id="gap-container"></div>
+                <div class="warmup-actions">
+                    <button type="button" class="btn-mini" id="check-gaps-btn">Check Vocabulary ✓</button>
+                    <button type="button" class="btn-mini" id="reset-warmup-btn">Reset Warm-Up ↺</button>
+                </div>
+                <div class="warmup-feedback" id="gap-feedback" style="margin-top: 8px; margin-bottom: 0;" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <button type="button" class="primary-btn" style="width: 100%; font-size: 1.35rem;" id="open-basket-btn">OPEN THE WOOL BASKET 🧶</button>
     </div>
 
-    <div id="game-play" style="display:none;">
+    <!-- GAMEPLAY SCREEN -->
+    <div id="game-play" style="display: none;">
         <div class="stats-bar">
             <span id="stat-path">Status: Novice Knitter</span>
+            <span class="row-badge" id="stat-row">Row 1 of 8</span>
             <span id="stat-score">Yarn Points: 0</span>
         </div>
+
+        <div class="stitch-progress">
+            <div class="stitch-progress-fill" id="progress-fill"></div>
+        </div>
+
         <div class="question-box" id="question"></div>
         <div class="options-grid" id="options"></div>
-        
-        <div class="feedback" id="feedback">
-            <p id="feedback-text" style="line-height: 1.4;"></p>
-            <button id="next-btn" style="width: 100%; background: var(--gold); color: black;" onclick="renderNode()">CONTINUE KNITTING</button>
+
+        <div class="feedback" id="feedback" aria-live="polite">
+            <div class="fb-header">
+                <span class="fb-badge" id="fb-badge">Great Stitch!</span>
+            </div>
+            <p class="fb-main" id="feedback-text"></p>
+            <div class="fb-subbox" id="feedback-vocab"></div>
+            <div class="fb-subbox discussion" id="feedback-discussion"></div>
+            <button type="button" id="next-btn">CONTINUE KNITTING</button>
         </div>
     </div>
 
+    <!-- RESULT SCREEN -->
     <div id="result-screen">
         <h1 id="res-title"></h1>
-        <p id="res-desc" style="font-size: 1.2rem;"></p>
+        <p id="res-desc" style="font-size: 1.15rem; line-height: 1.6;"></p>
         <div class="score-formula" id="math-box"></div>
-        <button class="restart-btn" onclick="location.reload()">START NEW PROJECT</button>
+        <div class="glossary-review" id="glossary-box"></div>
+        <button type="button" class="restart-btn" id="restart-btn">START NEW PROJECT ↺</button>
     </div>
 </div>
 
 <script>
-const maze = {
-    start: {
-        q: "1. The Parish Council has approved the festival. What is the scope of our event?",
-        options: [
-            { t: "The County Heritage Stitch-Off", pts: 3, next: "venue", f: "A wonderful choice. It focuses on local patterns and brings in the neighbors.", path: "Heritage Guardian" },
-            { t: "Youth 'Knit-a-Long' Weekend", pts: 3, next: "venue", f: "Brilliant! Teaching the next generation ensures our craft lives on.", path: "Pattern Mentor" },
-            { t: "Global Celebrity Yarn Gala", pts: -1, next: "start", f: "UNSUSTAINABLE: The A-list designers want private jets and silk-lined rooms. Our community fund can't cover it! Try a local approach.", retry: true },
-            { t: "Ultra-Fast Industrial Knitting Expo", pts: -1, next: "start", f: "REJECTED: The locals want handmade charm, not massive noisy machines. Stick to the craft!", retry: true }
-        ]
+// ==========================================
+// 1. VOCABULARY WARM-UP DATA & LOGIC
+// ==========================================
+const warmupVocab = [
+    { id: "skein", word: "skein", def: "A loosely coiled length of wool or yarn sold for knitting." },
+    { id: "purl", word: "purl", def: "A basic knitting stitch made by looping yarn in front of the needle." },
+    { id: "frog", word: "frog (frogging)", def: "To unravel knitted rows to fix a mistake ('rip it, rip it')." },
+    { id: "tension", word: "tension", def: "How tightly or loosely yarn is held, controlling stitch size." },
+    { id: "parish", word: "parish", def: "A small village or local community district with its own council." },
+    { id: "surplus", word: "surplus", def: "An extra amount of wool or money left over after needs are met." },
+    { id: "word_of_mouth", word: "word of mouth", def: "Informal promotion spread by people talking to friends and neighbors." },
+    { id: "overkill", word: "overkill", def: "Using far more technology, money, or effort than a simple task needs." }
+];
+
+const gapQuestions = [
+    {
+        id: "gap1",
+        before: "1. When a knitter makes a mistake three rows back, they have to ",
+        answer: "frog (frogging)",
+        after: " their work and start that section again."
     },
-    venue: {
-        q: "2. We need a place for the spinning wheels. Where shall we host it?",
-        options: [
-            { t: "The Village Memorial Hall", pts: 3, next: "access", f: "Perfect. It has character, a small kitchen for tea, and it's cheap to rent." },
-            { t: "St. Jude’s Church Gardens", pts: 2, next: "access", f: "Beautiful, though we'll need to pray it doesn't rain on the alpaca wool!" },
-            { t: "High-Tech City Convention Centre", pts: -1, next: "venue", f: "BUDGET CRISIS: The security deposit alone is more than our total savings. Let's find somewhere cozier.", retry: true },
-            { t: "The Primary School Gym", pts: 3, next: "access", f: "Excellent. Plenty of light and the local kids can display their art too." }
-        ]
+    {
+        id: "gap2",
+        before: "2. Consistent ",
+        answer: "tension",
+        after: " ensures that every square in a handmade blanket is the exact same size."
     },
-    access: {
-        q: "3. How will we manage the entry for the workshops?",
-        options: [
-            { t: "Pensioners at the Door with Clipboards", pts: 3, next: "marketing", f: "Efficient and friendly. Everyone gets a warm welcome and a name tag." },
-            { t: "Hand-Knitted Entry Wristbands", pts: 2, next: "marketing", f: "Very thematic! It took the committee weeks to knit them, but they look lovely." },
-            { t: "Biometric Thumbprint Scanners", pts: -1, next: "access", f: "OVERKILL: The scanners cost a fortune and none of the grandmothers can get them to work with yarn-dusted hands!", retry: true },
-            { t: "Pre-paid Paper Tickets", pts: 2, next: "marketing", f: "Sensible. The local library helped print them for a small fee." }
-        ]
+    {
+        id: "gap3",
+        before: "3. Using biometric fingerprint scanners at a village hall door is complete ",
+        answer: "overkill",
+        after: " when a simple clipboard works fine."
     },
-    marketing: {
-        q: "4. How are we spreading the word to other knitters?",
-        options: [
-            { t: "Flyers in the Local Wool Shop", pts: 3, next: "food", f: "Targeted marketing at its best. The shop owner even offered a discount to attendees!" },
-            { t: "Town Facebook Group & Parish News", pts: 3, next: "food", f: "Word of mouth is spreading fast. We're expecting a full house!" },
-            { t: "International Superbowl Ad", pts: -1, next: "marketing", f: "FINANCIAL RUIN: We spent the entire trophy budget on a 5-second slot that no one in the village saw.", retry: true },
-            { t: "A Small Mention on Local Radio", pts: 2, next: "food", f: "Effective. A few people from the next county called to ask for directions." }
-        ]
-    },
-    food: {
-        q: "5. Knitters get hungry. What's for lunch?",
-        options: [
-            { t: "Homemade Scones and Tea", pts: 3, next: "light_crisis", f: "A triumph! The smell of baking is as good as the knitting itself." },
-            { t: "Assorted Sandwiches from the Deli", pts: 2, next: "light_crisis", f: "Solid and reliable. It kept everyone's energy up for the afternoon purling." },
-            { t: "Plain Wholemeal Buns & Tap Water", pts: -1, next: "food", f: "DISSATISFACTION: People are leaving early to find a biscuit. You can't knit on an empty stomach!", retry: true },
-            { t: "Deconstructed Molecular Salad", pts: 1, next: "light_crisis", f: "Too fancy. Most of the knitters just wanted a pork pie and a sit-down." }
-        ]
-    },
-    light_crisis: {
-        q: "6. CRISIS: The old hall's windows are small and the clouds have rolled in. It’s too dark to see fine stitches!",
-        options: [
-            { t: "Bring in all the Floor Lamps from Home", pts: 3, next: "judging", f: "Cozy! The hall looks like a giant living room now. Everyone can see perfectly." },
-            { t: "Pause for a 'Storytelling Hour' until it brightens", pts: 2, next: "judging", f: "A lovely break. The local librarian shared the history of Aran sweaters." },
-            { t: "Pay the Janitor for Emergency Spotlights", pts: 1, next: "judging", f: "They're a bit harsh and make everyone sweat, but the knitting continues." },
-            { t: "Knit in the dark (Memory only)", pts: -1, next: "light_crisis", f: "DISASTER: Everyone has dropped stitches and 'frogged' their work in frustration. Safety first!", retry: true }
-        ]
-    },
-    judging: {
-        q: "7. Who will judge the 'Best in Show' Blanket?",
-        options: [
-            { t: "The Head of the Women’s Institute", pts: 3, next: "end_legacy", f: "She has an eye for tension and a fair heart. No one disputes her word." },
-            { t: "A Popular Vote by Attendees", pts: 2, next: "end_legacy", f: "Fair and democratic, though a few people clearly voted for their own cousins!" },
-            { t: "AI-Powered Stitch Integrity Scanner", pts: -1, next: "judging", f: "TECHNICAL FAIL: The machine thinks a intentional 'lace hole' is a mistake. Technology just doesn't understand art!", retry: true },
-            { t: "The Oldest Knitter in the County", pts: 3, next: "end_legacy", f: "At 98, she knows every trick in the book. A very respected choice." }
-        ]
-    },
-    end_legacy: {
-        q: "8. The event is over. What do we do with the surplus yarn and funds?",
-        options: [
-            { t: "Knit Hats for the Local Neonatal Unit", pts: 3, next: "end", f: "The most beautiful legacy possible. The community is so proud of you." },
-            { t: "Fund a 'Yarn Bomb' for the High Street", pts: 2, next: "end", f: "The town is covered in colorful wool! It’s a tourist attraction already." },
-            { t: "Buy yourself a Gold-Plated Needle Set", pts: -1, next: "end_legacy", f: "SCANDAL: The committee is furious that you used public funds for personal luxury. Return the needles!", retry: true },
-            { t: "Save it for next year's Winter Fair", pts: 2, next: "end", f: "Sensible and organized. You've ensured the festival has a future." }
-        ]
+    {
+        id: "gap4",
+        before: "4. After the festival ends, we can donate any ",
+        answer: "surplus",
+        after: " wool and funds to the local hospital."
     }
-};
+];
 
-let score = 0;
-let currentNode = 'start';
-let tournamentPath = "Novice";
+let selectedTermId = null;
+let selectedDefId = null;
+let matchedVocab = new Set();
+let gapsPassed = false;
+let warmupBonusEarned = false;
 
-/**
- * FISHER-YATES SHUFFLE
- * Ensures true mathematical randomness for option placement
- */
 function shuffleOptions(array) {
     for (let i = array.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -253,86 +683,665 @@ function shuffleOptions(array) {
     return array;
 }
 
+function initWarmup() {
+    selectedTermId = null;
+    selectedDefId = null;
+    matchedVocab = new Set();
+    gapsPassed = false;
+    warmupBonusEarned = false;
+
+    const badge = document.getElementById("warmup-bonus-badge");
+    badge.textContent = "Complete for +3 Bonus Yarn Points!";
+    badge.classList.remove("unlocked");
+
+    const termsCol = document.getElementById("warmup-terms");
+    const defsCol = document.getElementById("warmup-defs");
+    termsCol.innerHTML = "";
+    defsCol.innerHTML = "";
+
+    shuffleOptions([...warmupVocab]).forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vocab-chip";
+        btn.dataset.id = item.id;
+        btn.textContent = item.word;
+        btn.addEventListener("click", () => selectTerm(item.id, btn));
+        termsCol.appendChild(btn);
+    });
+
+    shuffleOptions([...warmupVocab]).forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "def-chip";
+        btn.dataset.id = item.id;
+        btn.textContent = item.def;
+        btn.addEventListener("click", () => selectDef(item.id, btn));
+        defsCol.appendChild(btn);
+    });
+
+    const matchFb = document.getElementById("match-feedback");
+    matchFb.style.color = "var(--wool-purple)";
+    matchFb.textContent = "Matched: 0 / 8 words";
+
+    const gapContainer = document.getElementById("gap-container");
+    gapContainer.innerHTML = "";
+    const wordChoices = warmupVocab.map(v => v.word);
+
+    gapQuestions.forEach(q => {
+        const row = document.createElement("div");
+        row.className = "gap-item";
+
+        const spanBefore = document.createElement("span");
+        spanBefore.textContent = q.before;
+
+        const select = document.createElement("select");
+        select.className = "gap-select";
+        select.id = q.id;
+        select.setAttribute("aria-label", "Choose vocabulary word");
+
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = "-- select --";
+        select.appendChild(defOpt);
+
+        wordChoices.forEach(w => {
+            const opt = document.createElement("option");
+            opt.value = w;
+            opt.textContent = w;
+            select.appendChild(opt);
+        });
+
+        select.addEventListener("change", () => select.classList.remove("ok", "bad"));
+
+        const spanAfter = document.createElement("span");
+        spanAfter.textContent = q.after;
+
+        row.appendChild(spanBefore);
+        row.appendChild(select);
+        row.appendChild(spanAfter);
+        gapContainer.appendChild(row);
+    });
+
+    document.getElementById("gap-feedback").textContent = "";
+}
+
+function selectTerm(id, btn) {
+    if (matchedVocab.has(id)) return;
+    document.querySelectorAll(".vocab-chip").forEach(b => b.classList.remove("selected"));
+    selectedTermId = id;
+    btn.classList.add("selected");
+    checkMatch();
+}
+
+function selectDef(id, btn) {
+    if (matchedVocab.has(id)) return;
+    document.querySelectorAll(".def-chip").forEach(b => b.classList.remove("selected"));
+    selectedDefId = id;
+    btn.classList.add("selected");
+    checkMatch();
+}
+
+function checkMatch() {
+    if (!selectedTermId || !selectedDefId) return;
+
+    const termBtn = document.querySelector(`.vocab-chip[data-id="${selectedTermId}"]`);
+    const defBtn = document.querySelector(`.def-chip[data-id="${selectedDefId}"]`);
+    const matchFb = document.getElementById("match-feedback");
+
+    if (selectedTermId === selectedDefId) {
+        matchedVocab.add(selectedTermId);
+        termBtn.classList.remove("selected");
+        defBtn.classList.remove("selected");
+        termBtn.classList.add("matched");
+        defBtn.classList.add("matched");
+        termBtn.disabled = true;
+        defBtn.disabled = true;
+
+        matchFb.style.color = "var(--sage)";
+        matchFb.textContent =
+            matchedVocab.size === warmupVocab.length
+                ? "🎉 All 8 words matched! Now try Step 2 below to unlock +3 Bonus Yarn Points."
+                : `✓ Great match! Matched: ${matchedVocab.size} / 8 words`;
+    } else {
+        termBtn.classList.add("wrong");
+        defBtn.classList.add("wrong");
+        matchFb.style.color = "var(--danger)";
+        matchFb.textContent = "✗ Not quite—read the definition carefully and try again!";
+
+        setTimeout(() => {
+            termBtn.classList.remove("selected", "wrong");
+            defBtn.classList.remove("selected", "wrong");
+        }, 550);
+    }
+
+    selectedTermId = null;
+    selectedDefId = null;
+    checkWarmupComplete();
+}
+
+function checkGaps() {
+    let right = 0;
+    gapQuestions.forEach(q => {
+        const sel = document.getElementById(q.id);
+        if (sel.value === q.answer) {
+            sel.classList.remove("bad");
+            sel.classList.add("ok");
+            right += 1;
+        } else {
+            sel.classList.remove("ok");
+            sel.classList.add("bad");
+        }
+    });
+
+    const gapFb = document.getElementById("gap-feedback");
+    if (right === gapQuestions.length) {
+        gapsPassed = true;
+        gapFb.style.color = "var(--sage)";
+        gapFb.textContent = "🎉 Spot on! All 4 sentences are complete.";
+    } else {
+        gapsPassed = false;
+        gapFb.style.color = "var(--danger)";
+        gapFb.textContent = `You got ${right} / 4 right. Fix the red boxes and check again!`;
+    }
+    checkWarmupComplete();
+}
+
+function checkWarmupComplete() {
+    if (matchedVocab.size === warmupVocab.length && gapsPassed && !warmupBonusEarned) {
+        warmupBonusEarned = true;
+        const badge = document.getElementById("warmup-bonus-badge");
+        badge.textContent = "🌟 Warm-Up Complete! +3 Bonus Yarn Points Unlocked";
+        badge.classList.add("unlocked");
+    }
+}
+
+// ==========================================
+// 2. GAME SCENARIOS WITH EXTENDED FEEDBACK
+// ==========================================
+const maze = {
+    start: {
+        row: 1,
+        q: "1. The Parish Council has approved the festival. What is the scope of our event?",
+        options: [
+            {
+                t: "The County Heritage Stitch-Off",
+                pts: 3,
+                next: "venue",
+                path: "Heritage Guardian",
+                f: "A wonderful choice! Focusing on traditional regional patterns celebrates village history, attracts proud local makers, and keeps expenses realistic for a community hall budget.",
+                vocab: "<strong>Heritage</strong> refers to traditional crafts, skills, and history passed down through generations in a community.",
+                prompt: "What traditional handmade crafts or local festivals are famous in your town or region?"
+            },
+            {
+                t: "Youth 'Knit-a-Long' Weekend",
+                pts: 3,
+                next: "venue",
+                path: "Pattern Mentor",
+                f: "Brilliant! Pairing experienced knitters with curious beginners builds cross-generational friendships and guarantees that traditional skills are passed on to the next generation.",
+                vocab: "A <strong>knit-a-long (KAL)</strong> is a social event where knitters work on the same pattern together and share tips.",
+                prompt: "Have you ever learned a practical skill from an older relative or community mentor?"
+            },
+            {
+                t: "Global Celebrity Yarn Gala",
+                pts: -1,
+                next: "start",
+                retry: true,
+                f: "UNSUSTAINABLE (-1 Yarn Point): International A-list designers requested first-class flights, luxury hotels, and silk-draped VIP lounges. Our modest parish fund cannot cover it! Scale back to a genuine village event.",
+                vocab: "<strong>Scope</strong> means the overall size, reach, and ambition of an event or project.",
+                prompt: "Why do small community events often feel warmer and more authentic than celebrity galas?"
+            },
+            {
+                t: "Ultra-Fast Industrial Knitting Expo",
+                pts: -1,
+                next: "start",
+                retry: true,
+                f: "REJECTED (-1 Yarn Point): Heavy factory knitting looms shook the floorboards and drowned out all conversation. Villagers came for relaxing handmade charm, not noisy industrial machinery!",
+                vocab: "<strong>Artisanal / handmade</strong> describes goods crafted carefully by hand rather than mass-produced by machines.",
+                prompt: "Why do people still value hand-knitted sweaters when machine-made ones are much cheaper?"
+            }
+        ]
+    },
+    venue: {
+        row: 2,
+        q: "2. We need a place for the spinning wheels. Where shall we host it?",
+        options: [
+            {
+                t: "The Village Memorial Hall",
+                pts: 3,
+                next: "access",
+                f: "Perfect! The Memorial Hall has warm wooden floors, a small kitchen with an urn for endless pots of tea, wheelchair access, and a very affordable community rental rate.",
+                vocab: "A <strong>spinning wheel</strong> is a traditional foot-powered device used to twist raw fleece into yarn.",
+                prompt: "What makes a local venue feel welcoming for an all-day community gathering?"
+            },
+            {
+                t: "St. Jude’s Church Gardens",
+                pts: 2,
+                next: "access",
+                f: "Beautiful and atmospheric! Sunlight under the old oak trees shows off natural wool colors wonderfully—though you'll need to keep gazebos on standby in case British drizzle ruins the alpaca fleece!",
+                vocab: "<strong>Fleece</strong> is the soft woolly coat shorn from a sheep or alpaca before it is spun into yarn.",
+                prompt: "What are the biggest risks of planning an outdoor event in unpredictable weather?"
+            },
+            {
+                t: "High-Tech City Convention Centre",
+                pts: -1,
+                next: "venue",
+                retry: true,
+                f: "BUDGET CRISIS (-1 Yarn Point): The commercial security deposit and union AV fees alone cost more than our entire festival savings—and the sterile concrete hall feels miles away from village life. Choose somewhere cozier!",
+                vocab: "A <strong>security deposit</strong> is money paid upfront to cover potential damage when renting a venue.",
+                prompt: "How can choosing the wrong venue ruin the atmosphere of a social event?"
+            },
+            {
+                t: "The Primary School Gym",
+                pts: 3,
+                next: "access",
+                f: "Excellent! High windows let in plenty of natural daylight for inspecting fine stitch work, there's ample parking, and local schoolchildren can hang their colorful finger-knitting art along the walls.",
+                vocab: "<strong>Ample</strong> means more than enough space, light, or supplies for everyone's needs.",
+                prompt: "How does involving local schools help boost attendance at weekend community festivals?"
+            }
+        ]
+    },
+    access: {
+        row: 3,
+        q: "3. How will we manage the entry for the workshops?",
+        options: [
+            {
+                t: "Pensioners at the Door with Clipboards",
+                pts: 3,
+                next: "marketing",
+                f: "Efficient, reliable, and wonderfully welcoming! Every guest gets a warm smile, a handwritten name tag, and clear directions to the beginner's table—with zero technical glitches.",
+                vocab: "A <strong>pensioner</strong> (British English) is a retired person receiving a state or workplace pension.",
+                prompt: "Why is a friendly human welcome at the door often better than automated self-check-in?"
+            },
+            {
+                t: "Hand-Knitted Entry Wristbands",
+                pts: 2,
+                next: "marketing",
+                f: "Very thematic and memorable! It took the committee three weeks of evening stitching to finish 150 wristbands, and attendees loved keeping them as souvenir bookmarks afterward.",
+                vocab: "<strong>Thematic</strong> means closely connected to the central subject or style of an event.",
+                prompt: "What small handmade touches make visitors remember a local festival?"
+            },
+            {
+                t: "Biometric Thumbprint Scanners",
+                pts: -1,
+                next: "access",
+                retry: true,
+                f: "OVERKILL (-1 Yarn Point): Renting biometric security hardware ate half the refreshment budget, and none of the grandmothers could get the sensors to read lanolin-and-chalk-dusted thumbs! Keep entry simple.",
+                vocab: "<strong>Overkill</strong> means using far more complexity, force, or expense than a situation requires.",
+                prompt: "Can you think of a real-life example where new technology made a simple process unnecessarily complicated?"
+            },
+            {
+                t: "Pre-paid Paper Tickets",
+                pts: 2,
+                next: "marketing",
+                f: "Sensible and organized! The village library printed numbered tickets for a tiny fee, allowing you to know exact headcount numbers in advance for chairs and tea cups.",
+                vocab: "<strong>Headcount</strong> is the total number of people attending an event.",
+                prompt: "Why is knowing your approximate headcount ahead of time so helpful for event organizers?"
+            }
+        ]
+    },
+    marketing: {
+        row: 4,
+        q: "4. How are we spreading the word to other knitters?",
+        options: [
+            {
+                t: "Flyers in the Local Wool Shop",
+                pts: 3,
+                next: "food",
+                f: "Targeted marketing at its finest! Every customer buying needles or yarn sees your poster at the counter, and the shop owner was so delighted that she offered a 10% wool voucher to all festival ticket-holders.",
+                vocab: "<strong>Targeted marketing</strong> means promoting an event directly to the exact group of people most interested in it.",
+                prompt: "Where would you place flyers if you were organizing a local book club, sports day, or craft fair?"
+            },
+            {
+                t: "Town Facebook Group & Parish News",
+                pts: 3,
+                next: "food",
+                f: "Word of mouth is spreading fast! Combining the printed Parish Newsletter (read by older residents) with the lively Town Facebook Group reaches every household in the valley for free.",
+                vocab: "<strong>Word of mouth</strong> is informal advertising passed from person to person through conversation or local shares.",
+                prompt: "Why is combining traditional print notices with local social media effective for multi-generational events?"
+            },
+            {
+                t: "International Superbowl Ad",
+                pts: -1,
+                next: "marketing",
+                retry: true,
+                f: "FINANCIAL RUIN (-1 Yarn Point): Spending millions on a 5-second global sports broadcast wiped out our entire trophy fund—and bewildered millions of football fans thousands of miles away. Think local!",
+                vocab: "<strong>Financial ruin</strong> means losing all available money through reckless overspending.",
+                prompt: "What happens when a small local organization tries to copy big-brand mass advertising?"
+            },
+            {
+                t: "A Small Mention on Local Radio",
+                pts: 2,
+                next: "food",
+                f: "Effective and charming! The morning presenter read out your festival details between songs, and three knitting circles from the neighboring county already rang in to ask for parking directions.",
+                vocab: "<strong>County</strong> is a regional administrative area in the UK and Ireland made up of towns and villages.",
+                prompt: "Do people in your area still listen to local radio or community podcasts for weekend event news?"
+            }
+        ]
+    },
+    food: {
+        row: 5,
+        q: "5. Knitters get hungry. What's for lunch?",
+        options: [
+            {
+                t: "Homemade Scones and Tea",
+                pts: 3,
+                next: "light_crisis",
+                f: "A triumph! Warm fruit scones with jam and clotted cream, served alongside endless pots of Earl Grey and Builder's tea, filled the hall with a cozy aroma that boosted everyone's spirits.",
+                vocab: "<strong>Refreshments</strong> are light food and drinks served to guests during a meeting or event.",
+                prompt: "What traditional snacks or drinks are essential at a community gathering in your culture?"
+            },
+            {
+                t: "Assorted Sandwiches from the Deli",
+                pts: 2,
+                next: "light_crisis",
+                f: "Solid, neat, and reliable! Bite-sized finger sandwiches with napkins kept everyone's energy steady without leaving greasy crumbs on precious white merino wool.",
+                vocab: "<strong>Purling</strong> is one of the two foundational stitches in knitting (alongside the knit stitch).",
+                prompt: "Why do knitters need clean, non-greasy finger foods during a workshop?"
+            },
+            {
+                t: "Plain Wholemeal Buns & Tap Water",
+                pts: -1,
+                next: "food",
+                retry: true,
+                f: "DISSATISFACTION (-1 Yarn Point): Dry bread rolls and lukewarm tap water left attendees grumbling and sneaking out to the bakery down the road. Nobody can keep even stitch tension on an empty stomach!",
+                vocab: "<strong>Dissatisfaction</strong> is a feeling of disappointment when expectations are not met.",
+                prompt: "How much does good hospitality affect people's memory of a workshop or conference?"
+            },
+            {
+                t: "Deconstructed Molecular Salad",
+                pts: 1,
+                next: "light_crisis",
+                f: "A bit too avant-garde! Guests stared nervously at tiny dots of beetroot foam and edible flowers when all they really wanted was a hearty slice of cake and a proper mug of tea.",
+                vocab: "<strong>Deconstructed</strong> describes food served as separate artistic components rather than a traditional dish.",
+                prompt: "When is creative gourmet food appreciated, and when is simple comfort food better?"
+            }
+        ]
+    },
+    light_crisis: {
+        row: 6,
+        q: "6. CRISIS: The old hall's windows are small and the clouds have rolled in. It’s too dark to see fine stitches!",
+        options: [
+            {
+                t: "Bring in all the Floor Lamps from Home",
+                pts: 3,
+                next: "judging",
+                f: "Resourceful and cozy! Neighbors dashed across the street with warm-glow standing lamps, transforming the dim hall into a giant living room where every lacy stitch was crystal clear.",
+                vocab: "<strong>Resourceful</strong> means finding quick, clever, practical ways to overcome sudden difficulties.",
+                prompt: "Tell about a time when neighbors or classmates pooled simple items together to solve a sudden problem."
+            },
+            {
+                t: "Pause for a 'Storytelling Hour' until it brightens",
+                pts: 2,
+                next: "judging",
+                f: "A lovely improvisation! While the rain cloud passed, the village librarian shared fascinating tales about traditional Aran fishermen's sweaters and secret family cable patterns.",
+                vocab: "<strong>Aran sweater</strong> is a traditional thick wool jumper featuring textured cable stitches from Ireland's Aran Islands.",
+                prompt: "Why is pausing calmly during a temporary setback sometimes smarter than rushing ahead?"
+            },
+            {
+                t: "Pay the Janitor for Emergency Spotlights",
+                pts: 1,
+                next: "judging",
+                f: "Practical in a pinch, though the dazzling stage spotlights felt like a police interrogation and made the hall rather warm—at least nobody dropped a stitch!",
+                vocab: "<strong>In a pinch</strong> is an idiom meaning in a difficult or emergency situation where options are limited.",
+                prompt: "Have you ever used a temporary fix that solved a problem but created a minor side effect?"
+            },
+            {
+                t: "Knit in the dark (Memory only)",
+                pts: -1,
+                next: "light_crisis",
+                retry: true,
+                f: "DISASTER (-1 Yarn Point): Knitting intricate lace patterns by guesswork in pitch darkness led to tangled yarn, dropped stitches, and furious 'frogging' across every table. Solve the lighting crisis first!",
+                vocab: "<strong>Frog (frogging)</strong> means ripping out rows of knitting to fix mistakes—named after the sound 'rip-it, rip-it'!",
+                prompt: "Why do knitters call unravelling their work 'frogging'?"
+            }
+        ]
+    },
+    judging: {
+        row: 7,
+        q: "7. Who will judge the 'Best in Show' Blanket?",
+        options: [
+            {
+                t: "The Head of the Women’s Institute",
+                pts: 3,
+                next: "end_legacy",
+                f: "An unimpeachable choice! She inspects border tension, neatness of sewn-in ends, and color harmony with decades of expertise—and nobody in the village ever disputes her fair verdict.",
+                vocab: "<strong>Tension</strong> in knitting refers to how evenly and consistently the yarn is pulled through each stitch.",
+                prompt: "What qualities make someone a trusted, respected judge in a community competition?"
+            },
+            {
+                t: "A Popular Vote by Attendees",
+                pts: 2,
+                next: "end_legacy",
+                f: "Democratic and fun! Dropping dried beans into numbered jam jars got every visitor inspecting the blankets closely—even if a few aunties clearly voted for their own nieces!",
+                vocab: "<strong>Popular vote</strong> is a decision made directly by the votes of all ordinary attendees rather than a panel.",
+                prompt: "What are the pros and cons of public audience voting versus expert judging?"
+            },
+            {
+                t: "AI-Powered Stitch Integrity Scanner",
+                pts: -1,
+                next: "judging",
+                retry: true,
+                f: "TECHNICAL FAIL (-1 Yarn Point): The prototype camera flagged a delicate hand-knitted lace shawl as '94% defective holes' and disqualified the village's finest heirloom piece. Choose a human judge who understands craft!",
+                vocab: "<strong>Integrity</strong> means the structural soundness, quality, and wholeness of craftsmanship.",
+                prompt: "Where do automated algorithms still struggle when evaluating human art and traditional crafts?"
+            },
+            {
+                t: "The Oldest Knitter in the County",
+                pts: 3,
+                next: "end_legacy",
+                f: "Deeply respected and heartwarming! At 98 years young, she has knitted through eight decades, knows every regional stitch by heart, and gave encouraging feedback to every single entrant.",
+                vocab: "<strong>Entrant</strong> is a person who enters a competition or exhibition.",
+                prompt: "How does honoring elders in a community strengthen local traditions?"
+            }
+        ]
+    },
+    end_legacy: {
+        row: 8,
+        q: "8. The event is over. What do we do with the surplus yarn and funds?",
+        options: [
+            {
+                t: "Knit Hats for the Local Neonatal Unit",
+                pts: 3,
+                next: "end",
+                f: "The most heartwarming legacy imaginable! Using soft leftover merino skeins to knit tiny bonnets for premature newborns unites the whole village in ongoing generosity long after the hall closes.",
+                vocab: "<strong>Neonatal unit</strong> is the specialized hospital ward that cares for newborn and premature babies.",
+                prompt: "How can hobby clubs turn their regular meetups into meaningful charity projects?"
+            },
+            {
+                t: "Fund a 'Yarn Bomb' for the High Street",
+                pts: 2,
+                next: "end",
+                f: "Joyful and eye-catching! Wrapping the village postbox, park benches, and lampposts in bright knitted cozies brought smiles to commuters and drew weekend visitors to local cafés.",
+                vocab: "<strong>Yarn bombing</strong> is a colorful, playful form of street art using knitted or crocheted displays in public spaces.",
+                prompt: "Have you ever seen yarn bombing or cheerful community street art in your town?"
+            },
+            {
+                t: "Buy yourself a Gold-Plated Needle Set",
+                pts: -1,
+                next: "end_legacy",
+                retry: true,
+                f: "SCANDAL (-1 Yarn Point): The Parish Council spotted a receipt for luxury 24-karat gold knitting needles in the festival ledger! Public community funds must benefit the town, never personal luxury.",
+                vocab: "<strong>Surplus</strong> means extra funds or supplies remaining after all event costs have been paid.",
+                prompt: "Why is transparent accounting essential when managing community or charity funds?"
+            },
+            {
+                t: "Save it for next year's Winter Fair",
+                pts: 2,
+                next: "end",
+                f: "Prudent and well-organized! Ring-fencing the surplus in the festival bank account gives next year's committee a stress-free head start on hall booking and wool supplies.",
+                vocab: "<strong>Ring-fencing</strong> (British English) means protecting funds so they can only be spent for a specific future purpose.",
+                prompt: "When running an annual event, is it better to spend all surplus immediately or keep a reserve fund?"
+            }
+        ]
+    }
+};
+
+// ==========================================
+// 3. GAMEPLAY ENGINE & STATE
+// ==========================================
+let score = 0;
+let currentNode = "start";
+let tournamentPath = "Novice Knitter";
+let nodeResolved = false;
+
 function startGame() {
-    document.getElementById('start-screen').style.display = 'none';
-    document.getElementById('game-play').style.display = 'block';
+    score = warmupBonusEarned ? 3 : 0;
+    currentNode = "start";
+    tournamentPath = "Novice Knitter";
+    nodeResolved = false;
+
+    document.getElementById("start-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "none";
+    document.getElementById("game-play").style.display = "block";
+
+    updateHeaderStats(1);
     renderNode();
 }
 
+function updateHeaderStats(rowNum) {
+    document.getElementById("stat-path").textContent = `Status: ${tournamentPath}`;
+    document.getElementById("stat-row").textContent = `Row ${rowNum} of 8`;
+    document.getElementById("stat-score").textContent = `Yarn Points: ${score}`;
+    const pct = Math.min(100, Math.round(((rowNum - 1) / 8) * 100));
+    document.getElementById("progress-fill").style.width = `${pct}%`;
+}
+
 function renderNode() {
-    if (currentNode === 'end') {
+    if (currentNode === "end") {
         showResults();
         return;
     }
 
+    nodeResolved = false;
     const node = maze[currentNode];
-    document.getElementById('question').textContent = node.q;
-    document.getElementById('feedback').style.display = 'none';
-    const optionsDiv = document.getElementById('options');
-    optionsDiv.innerHTML = '';
+    updateHeaderStats(node.row);
 
-    // Create a shuffled copy of the options to maintain data integrity
+    document.getElementById("question").textContent = node.q;
+    document.getElementById("feedback").style.display = "none";
+
+    const optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
     const shuffled = shuffleOptions([...node.options]);
 
     shuffled.forEach(opt => {
-        const btn = document.createElement('button');
+        const btn = document.createElement("button");
+        btn.type = "button";
         btn.textContent = opt.t;
-        btn.onclick = (e) => handleChoice(opt, e);
+        btn.addEventListener("click", () => handleChoice(opt, btn, node));
         optionsDiv.appendChild(btn);
     });
 }
 
-function handleChoice(opt, event) {
-    const buttons = document.querySelectorAll('.options-grid button');
-    buttons.forEach(b => b.disabled = true);
+function handleChoice(opt, clickedBtn, node) {
+    if (nodeResolved) return;
+    nodeResolved = true;
 
-    const feedbackDiv = document.getElementById('feedback');
-    const feedbackText = document.getElementById('feedback-text');
-    
-    feedbackDiv.style.display = 'block';
+    const buttons = document.querySelectorAll(".options-grid button");
+    buttons.forEach(b => {
+        b.disabled = true;
+    });
+    clickedBtn.classList.add("chosen-option");
+
+    const feedbackDiv = document.getElementById("feedback");
+    const fbBadge = document.getElementById("fb-badge");
+    const feedbackText = document.getElementById("feedback-text");
+    const feedbackVocab = document.getElementById("feedback-vocab");
+    const feedbackDiscussion = document.getElementById("feedback-discussion");
+    const nextBtn = document.getElementById("next-btn");
+
+    score += opt.pts;
+
+    feedbackDiv.style.display = "block";
     feedbackText.textContent = opt.f;
+    feedbackVocab.innerHTML = `📖 <strong>Vocabulary Spotlight:</strong> ${opt.vocab}`;
+    feedbackDiscussion.innerHTML = `💬 <strong>Discussion Prompt:</strong> ${opt.prompt}`;
 
     if (opt.retry) {
         feedbackDiv.className = "feedback penalty";
-        document.getElementById('next-btn').textContent = "UNRAVEL & TRY AGAIN";
-        score += opt.pts; 
+        fbBadge.textContent = `⚠️ Dropped Stitch (${opt.pts} Yarn Point)`;
+        nextBtn.textContent = "UNRAVEL & TRY AGAIN ↺";
+        nextBtn.className = "retry-style";
     } else {
         feedbackDiv.className = "feedback";
-        score += opt.pts;
-        if(opt.path) tournamentPath = opt.path;
+        const label =
+            opt.pts === 3
+                ? `🌟 Masterful Tension (+${opt.pts} Yarn Points)`
+                : opt.pts === 2
+                ? `✨ Neat Stitch (+${opt.pts} Yarn Points)`
+                : `🧶 Passable Row (+${opt.pts} Yarn Point)`;
+        fbBadge.textContent = label;
+
+        if (opt.path) tournamentPath = opt.path;
         currentNode = opt.next;
-        document.getElementById('next-btn').textContent = "NEXT ROW →";
+
+        nextBtn.textContent = currentNode === "end" ? "VIEW FINAL STITCH REPORT 🏆" : "NEXT ROW →";
+        nextBtn.className = "";
+        document.getElementById("progress-fill").style.width = `${Math.round((node.row / 8) * 100)}%`;
     }
-    
-    document.getElementById('stat-score').textContent = `Yarn Points: ${score}`;
-    document.getElementById('stat-path').textContent = `Status: ${tournamentPath}`;
+
+    document.getElementById("stat-score").textContent = `Yarn Points: ${score}`;
+    document.getElementById("stat-path").textContent = `Status: ${tournamentPath}`;
+    feedbackDiv.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function showResults() {
-    document.getElementById('game-play').style.display = 'none';
-    document.getElementById('result-screen').style.display = 'block';
-    
-    const resTitle = document.getElementById('res-title');
-    const resDesc = document.getElementById('res-desc');
-    const mathBox = document.getElementById('math-box');
+    document.getElementById("game-play").style.display = "none";
+    document.getElementById("result-screen").style.display = "block";
 
-    mathBox.innerHTML = `\\[ \\text{Final Yarn Rating} = \\sum_{i=1}^{8} p_i = ${score} \\]`;
-    MathJax.typeset();
+    const resTitle = document.getElementById("res-title");
+    const resDesc = document.getElementById("res-desc");
+    const mathBox = document.getElementById("math-box");
+
+    const bonusText = warmupBonusEarned ? " + 3_{\\text{warm-up}}" : "";
+    mathBox.innerHTML = `\\[ \\text{Final Yarn Rating} = \\sum_{i=1}^{8} p_i${bonusText} = ${score} \\]`;
+
+    if (window.MathJax && typeof MathJax.typesetPromise === "function") {
+        MathJax.typesetPromise([mathBox]).catch(() => {});
+    }
 
     if (score >= 20) {
         resTitle.textContent = "🥇 THE GOLDEN SKEIN";
-        resDesc.textContent = "Masterful! You've organized a festival that will be spoken of in hushed, respectful tones at every knitting circle for years. Perfect tension, perfect community spirit.";
+        resDesc.textContent =
+            "Masterful! You've organized a festival that will be spoken of in hushed, respectful tones at every knitting circle for years. Perfect tension, perfect community spirit.";
     } else if (score >= 12) {
         resTitle.textContent = "🥈 A STURDY SWEATER";
-        resDesc.textContent = "Well done! The festival was a success. There were a few dropped stitches with the lighting and the sandwiches, but everyone went home happy with a full wool bag.";
+        resDesc.textContent =
+            "Well done! The festival was a success. There were a few dropped stitches along the way, but everyone went home warm, inspired, and carrying a full wool bag.";
     } else if (score >= 5) {
         resTitle.textContent = "🥉 THE MOTH-EATEN SCARF";
-        resDesc.textContent = "It stayed together, but only just. The budget was tight and the atmosphere was a bit chilly. You might need to practice your planning before next year!";
+        resDesc.textContent =
+            "It stayed together, but only just! Several unravelled rows hurt your Yarn Points, though you still made it to the closing ceremony. Try another run to tighten your planning!";
     } else {
         resTitle.textContent = "❌ UNRAVELLED DISASTER";
-        resDesc.textContent = "The festival fell apart completely. Between the high-tech failures and the lack of scones, the village has decided to stick to crochet next year.";
+        resDesc.textContent =
+            "The festival fell apart completely. Between costly missteps and dropped stitches, the village has decided to stick to crochet next year—give it another go!";
     }
+
+    let glossaryHTML = `<h3>🧶 Festival Vocabulary Review</h3><div class="glossary-grid">`;
+    warmupVocab.forEach(item => {
+        glossaryHTML += `<div class="glossary-card"><strong>${item.word}:</strong> ${item.def}</div>`;
+    });
+    glossaryHTML += `</div>`;
+    document.getElementById("glossary-box").innerHTML = glossaryHTML;
 }
+
+function resetGame() {
+    initWarmup();
+    document.getElementById("result-screen").style.display = "none";
+    document.getElementById("game-play").style.display = "none";
+    document.getElementById("start-screen").style.display = "block";
+}
+
+// Wire up controls
+document.getElementById("check-gaps-btn").addEventListener("click", checkGaps);
+document.getElementById("reset-warmup-btn").addEventListener("click", initWarmup);
+document.getElementById("open-basket-btn").addEventListener("click", startGame);
+document.getElementById("next-btn").addEventListener("click", renderNode);
+document.getElementById("restart-btn").addEventListener("click", resetGame);
+
+// Initialize warm-up on page load
+initWarmup();
 </script>
 
 </body>

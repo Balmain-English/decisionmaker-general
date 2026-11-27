@@ -1,4 +1,3 @@
-<!-- Adapted from awkward-dinner-party-b1.html[cite: 1] -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -10,22 +9,32 @@
       --bg-color: #f1f5f9;
       --card-bg: #ffffff;
       --text-color: #1e293b;
+      --muted-text: #64748b;
       --border-color: #cbd5e1;
       --primary-color: #0ea5e9;
       --primary-hover: #0284c7;
-      
+
       /* Rating Colors */
-      --color-excellent: #15803d;
-      --bg-excellent: #f0fdf4;
+      --color-outstanding: #15803d;
+      --bg-outstanding: #f0fdf4;
 
-      --color-good: #0369a1;
-      --bg-good: #f0f9ff;
+      --color-great: #0369a1;
+      --bg-great: #f0f9ff;
 
-      --color-average: #b45309;
-      --bg-average: #fffbeb;
+      --color-good: #b45309;
+      --bg-good: #fffbeb;
 
       --color-bad: #b91c1c;
       --bg-bad: #fef2f2;
+
+      /* Emergency Theme */
+      --emergency-accent: #dc2626;
+      --emergency-bg: #fef2f2;
+      --emergency-border: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
@@ -38,25 +47,31 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      box-sizing: border-box;
     }
 
     .game-container {
       background-color: var(--card-bg);
-      border-radius: 12px;
+      border-radius: 14px;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
-      max-width: 760px;
+      max-width: 780px;
       width: 100%;
       padding: 32px;
-      box-sizing: border-box;
-      border: 1px solid var(--border-color);
+      border: 2px solid var(--border-color);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .game-container.emergency-mode {
+      border-color: var(--emergency-border);
+      box-shadow: 0 12px 30px -5px rgba(220, 38, 38, 0.18);
     }
 
     .header-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
+      gap: 10px;
+      margin-bottom: 18px;
       border-bottom: 2px solid var(--bg-color);
       padding-bottom: 12px;
     }
@@ -64,13 +79,13 @@
     .progress-title {
       font-size: 0.9rem;
       font-weight: 700;
-      color: #64748b;
+      color: var(--muted-text);
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
     }
 
     .score-tracker {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--primary-color);
       background-color: #e0f2fe;
@@ -78,16 +93,42 @@
       border-radius: 20px;
     }
 
+    .emergency-banner {
+      background-color: var(--emergency-bg);
+      border: 2px solid var(--emergency-border);
+      color: var(--color-bad);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: pulseAlert 2s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.2); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+
+    .step-heading {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 10px 0;
+    }
+
     .story-text {
-      font-size: 1.1rem;
-      line-height: 1.6;
+      font-size: 1.08rem;
+      line-height: 1.65;
       margin-bottom: 20px;
     }
 
     .prompt-text {
       font-size: 1.05rem;
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       color: #0f172a;
     }
 
@@ -95,52 +136,80 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      margin-bottom: 18px;
     }
 
     .choice-btn {
       background-color: #ffffff;
       border: 2px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 14px 18px;
       font-size: 1rem;
       color: var(--text-color);
       text-align: left;
       cursor: pointer;
-      transition: all 0.2s ease;
-      line-height: 1.4;
+      transition: all 0.18s ease;
+      line-height: 1.45;
+      font-family: inherit;
     }
 
-    .choice-btn:hover {
+    .choice-btn:hover:not(:disabled) {
       border-color: var(--primary-color);
       background-color: #f8fafc;
       transform: translateY(-1px);
     }
 
+    .choice-btn:focus-visible,
+    .action-btn:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .choice-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+      transform: none;
+    }
+
+    .choice-btn.selected-positive {
+      border-color: var(--color-outstanding);
+      background-color: var(--bg-outstanding);
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    .choice-btn.tried-bad {
+      border-color: var(--color-bad);
+      background-color: var(--bg-bad);
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
     .feedback-box {
-      padding: 16px;
-      border-radius: 8px;
+      padding: 16px 18px;
+      border-radius: 10px;
       font-size: 1rem;
-      line-height: 1.5;
-      margin-bottom: 16px;
+      line-height: 1.55;
+      margin-bottom: 14px;
       border-left: 6px solid;
     }
 
-    .feedback-box.excellent {
-      background-color: var(--bg-excellent);
-      color: var(--color-excellent);
-      border-color: var(--color-excellent);
+    .feedback-box.outstanding {
+      background-color: var(--bg-outstanding);
+      color: var(--color-outstanding);
+      border-color: var(--color-outstanding);
+    }
+
+    .feedback-box.great {
+      background-color: var(--bg-great);
+      color: var(--color-great);
+      border-color: var(--color-great);
     }
 
     .feedback-box.good {
       background-color: var(--bg-good);
       color: var(--color-good);
       border-color: var(--color-good);
-    }
-
-    .feedback-box.average {
-      background-color: var(--bg-average);
-      color: var(--color-average);
-      border-color: var(--color-average);
     }
 
     .feedback-box.bad {
@@ -153,36 +222,54 @@
       background-color: #f8fafc;
       border: 1px solid var(--border-color);
       padding: 14px 18px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      margin-bottom: 20px;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      margin-bottom: 18px;
     }
 
     .action-btn {
       background-color: var(--primary-color);
-      color: white;
+      color: #ffffff;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 14px 20px;
       font-size: 1rem;
       cursor: pointer;
       font-weight: 700;
       width: 100%;
       transition: background-color 0.2s ease;
+      font-family: inherit;
     }
 
     .action-btn:hover {
       background-color: var(--primary-hover);
     }
 
+    .action-btn.secondary-btn {
+      background-color: #475569;
+      margin-top: 10px;
+    }
+
+    .action-btn.secondary-btn:hover {
+      background-color: #334155;
+    }
+
+    .action-btn.danger-btn {
+      background-color: var(--emergency-accent);
+    }
+
+    .action-btn.danger-btn:hover {
+      background-color: #b91c1c;
+    }
+
     .intro-list {
       background-color: #f8fafc;
       border-left: 4px solid var(--primary-color);
       padding: 16px 20px;
-      border-radius: 4px;
+      border-radius: 6px;
       margin-bottom: 24px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .intro-list ul {
@@ -193,291 +280,909 @@
     .debrief-card {
       background-color: #f8fafc;
       border: 2px solid var(--border-color);
-      border-radius: 8px;
+      border-radius: 10px;
       padding: 20px;
       margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .gameover-card {
+      background-color: var(--bg-bad);
+      border: 2px solid var(--emergency-border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 20px;
+      line-height: 1.6;
     }
 
     .band-title {
-      font-size: 1.3rem;
+      font-size: 1.35rem;
       font-weight: 800;
       margin-bottom: 10px;
+    }
+
+    .stat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stat-pill {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding: 12px;
+      }
+      .game-container {
+        padding: 20px;
+      }
+      .step-heading {
+        font-size: 1.12rem;
+      }
     }
   </style>
 </head>
 <body>
 
-  <div class="game-container">
-    
+  <div id="game-container" class="game-container">
+
     <!-- LANDING PAGE -->
     <div id="landing-page">
-      <h1 style="margin-top:0; color:#0f172a;">The Casual Game Night 🍕</h1>
+      <h1 style="margin-top:0; color:#0f172a;">The Casual Game Night 🍕🎲</h1>
       <p class="story-text">
-        Welcome to <strong>The Casual Game Night</strong>! This is an interactive scenario for adult English learners. 
-        Your good friend, Alex, has invited you over for a relaxed evening of pizza and board games with a few other friends. You want to have a good time and be a great guest, but small social challenges keep popping up!
+        Welcome to <strong>The Casual Game Night</strong>! This is an interactive English decision game for adult learners.
+        Your good friend Alex has invited you over for a relaxed Friday night of pizza and board games with a few friends. You want to enjoy the evening and be a great guest—but social surprises and two real emergencies will test your English skills!
       </p>
 
       <div class="intro-list">
-        <strong>Game Rules & Points:</strong>
+        <strong>How to Play & Scoring:</strong>
         <ul>
-          <li><strong>10 Scenarios:</strong> Make the best social choice for hanging out with friends.</li>
-          <li><strong>4 Options Every Time:</strong> The answers appear in a random order every game.</li>
-          <li>🟩 <strong>Excellent Answer (+2 points):</strong> Friendly, engaging, and uses great natural English!</li>
-          <li>🟦 <strong>Good Answer (+1 point):</strong> A perfectly fine and polite choice.</li>
-          <li>🟧 <strong>Average Answer (+0 points):</strong> Okay, but maybe a bit quiet or slightly awkward.</li>
-          <li>🟥 <strong>Bad Answer (-1 point):</strong> Rude, aggressive, or completely kills the fun vibe. You lose 1 point and must try again!</li>
-          <li><strong>Maximum Points:</strong> 20 Points.</li>
+          <li><strong>12 Social Scenarios + 2 Emergency Situations:</strong> 14 total challenges in randomized choice order.</li>
+          <li>🟩 <strong>Outstanding Choice (+3 pts):</strong> Warm, natural, and confident English.</li>
+          <li>🟦 <strong>Great Choice (+2 pts):</strong> Polite, friendly, and effective communication.</li>
+          <li>🟨 <strong>Good / Safe Choice (+1 pt):</strong> Acceptable, though slightly passive or quiet.</li>
+          <li>🟥 <strong>Misstep (-1 pt):</strong> Too blunt, awkward, or unhelpful. In regular scenarios, you lose 1 point and try again.</li>
+          <li>🚨 <strong>Emergency Risk:</strong> During the <strong>2 Emergency Situations</strong>, a reckless <strong>-1 pt</strong> choice causes an immediate <strong>Game Over</strong>!</li>
+          <li><strong>Maximum Score:</strong> 42 Points.</li>
         </ul>
       </div>
 
-      <button class="action-btn" onclick="startGame()">Start Game →</button>
+      <button type="button" class="action-btn" id="start-btn">Start Game →</button>
     </div>
 
     <!-- GAMEPLAY PAGE -->
     <div id="gameplay-page" style="display: none;">
       <div class="header-bar">
-        <div id="progress" class="progress-title">Scenario 1 of 10</div>
-        <div id="score" class="score-tracker">Score: 0 / 20</div>
+        <div id="progress" class="progress-title">Scenario 1 of 12</div>
+        <div id="score" class="score-tracker">Score: 0 / 42</div>
       </div>
 
-      <div id="story" class="story-text">Loading...</div>
-      <div id="feedback" class="feedback-box" style="display: none;"></div>
+      <div id="emergency-banner" class="emergency-banner" style="display: none;">
+        <span>🚨</span>
+        <span>EMERGENCY SITUATION! Choose carefully—a reckless mistake (-1 pt) means GAME OVER!</span>
+      </div>
+
+      <h2 id="step-title" class="step-heading"></h2>
+      <div id="story" class="story-text"></div>
+      <div id="feedback" class="feedback-box" style="display: none;" aria-live="polite"></div>
       <div id="discussion" class="discussion-box" style="display: none;"></div>
       <div id="prompt" class="prompt-text"></div>
       <div id="choices" class="choices-grid"></div>
-      <button id="action-btn" class="action-btn" style="display: none;">Continue →</button>
+      <button type="button" id="continue-btn" class="action-btn" style="display: none;">Continue →</button>
+    </div>
+
+    <!-- GAME OVER PAGE -->
+    <div id="gameover-page" style="display: none;">
+      <h2 style="margin-top:0; color:#b91c1c;">🚨 Game Over: Emergency Escalated!</h2>
+      <div id="gameover-content" class="gameover-card"></div>
+      <button type="button" class="action-btn danger-btn" id="retry-emergency-btn">Try This Emergency Again ↺</button>
+      <button type="button" class="action-btn secondary-btn" id="restart-from-gameover-btn">Restart Full Game from Scenario 1</button>
     </div>
 
     <!-- DEBRIEFING PAGE -->
     <div id="debrief-page" style="display: none;">
-      <h2 style="margin-top:0;">Your Game Results</h2>
+      <h2 style="margin-top:0; color:#0f172a;">Your Game Night Results 🎉</h2>
       <div id="debrief-content"></div>
-      <button class="action-btn" onclick="location.reload()">Play Again (New Order) ↺</button>
+      <button type="button" class="action-btn" id="play-again-btn">Play Again (New Choice Order) ↺</button>
     </div>
 
   </div>
 
   <script>
-    const scenarios = [
+    const gameSteps = [
       {
         id: 1,
+        isEmergency: false,
+        label: "Scenario 1 of 12",
         title: "Scenario 1: Arriving with Snacks",
-        text: "You arrive at your friend Alex's apartment on a Friday night. Music is playing inside. You brought a bag of chips and some soda to share.",
+        text: "You arrive at your friend Alex's apartment on a Friday night. Music is playing inside, and you brought a bag of chips and some soda to share.",
         prompt: "What do you say when Alex opens the door?",
         choices: [
           {
-            type: "excellent",
+            type: "outstanding",
+            pts: 3,
+            text: "Smile warmly and say: 'Hey Alex! Thanks so much for hosting. I brought some chips and drinks for everyone.'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Warm, natural, and appreciative! Thanking the host right away sets a great tone for the whole evening.",
+            discussion: "What snacks or drinks do you usually bring when visiting a friend's home?"
+          },
+          {
+            type: "great",
             pts: 2,
-            text: "Smile and say: 'Hey Alex! Thanks for hosting. I brought some snacks for everyone.'",
-            feedback: "🟩 EXCELLENT (+2 pts): Friendly, casual, and uses natural English to show appreciation for him hosting.",
-            discussion: "What kinds of snacks do you usually bring when visiting a friend's house?"
+            text: "Say: 'Hi Alex! Great to see you. Where should I put these snacks?'",
+            feedback: "🟦 GREAT (+2 pts): Friendly and practical! Asking where to put things is helpful and polite.",
+            discussion: "Do guests usually take off their shoes or bring small gifts when visiting homes in your country?"
           },
           {
             type: "good",
             pts: 1,
-            text: "Say: 'Hi! Am I late? Here are some chips and drinks.'",
-            feedback: "🟦 GOOD (+1 pt): Friendly enough, though you don't always need to worry about being exactly on time for a casual hangout.",
-            discussion: "Is it better to arrive exactly on time or slightly late to a casual friend's party?"
-          },
-          {
-            type: "average",
-            pts: 0,
-            text: "Hand him the bag without saying much, walk in, and look around.",
-            feedback: "🟧 AVERAGE (+0 pts): A little too quiet. Greeting your friend properly starts the night off with good energy.",
-            discussion: "Why is a warm verbal greeting important, even with close friends?"
+            text: "Hand him the bag, say 'Hey, here's some food,' and walk inside.",
+            feedback: "🟨 GOOD (+1 pt): Totally fine among close friends, though adding a quick 'Thanks for having me!' makes your English sound even warmer.",
+            discussion: "How does your greeting change between close friends and new acquaintances?"
           },
           {
             type: "bad",
             pts: -1,
-            text: "Say: 'Finally, you opened the door. It is freezing outside, move out of the way.'",
-            feedback: "🟥 BAD RESPONSE (-1 pt): Too aggressive and rude, even as a joke! Try another choice.",
-            discussion: "Why can sarcastic or aggressive jokes sometimes cause misunderstandings?"
+            text: "Say: 'Finally! I've been waiting in the hallway forever. Move out of the way, it's cold.'",
+            feedback: "🟥 MISSTEP (-1 pt): Even as a joke, that sounds harsh! Don't worry—sarcasm is tricky in a second language. Try a warmer greeting above.",
+            discussion: "Why can sarcastic jokes sometimes sound rude in English?"
           }
         ]
       },
       {
         id: 2,
-        title: "Scenario 2: The New Friend",
-        text: "You walk into the living room and see Sarah, a mutual friend, talking to someone you have never met before. They look up when you walk in.",
+        isEmergency: false,
+        label: "Scenario 2 of 12",
+        title: "Scenario 2: Meeting Someone New",
+        text: "You walk into the living room and see Sarah, a mutual friend, chatting with Maya—someone you have never met before. They both look up and smile as you walk over.",
         prompt: "How do you introduce yourself?",
         choices: [
           {
-            type: "excellent",
+            type: "outstanding",
+            pts: 3,
+            text: "Smile and say: 'Hi Sarah! And hi, I'm [Your Name]—I don't think we've met yet. How do you know Alex?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Confident and super natural! Introducing yourself and asking an easy open question keeps the conversation flowing.",
+            discussion: "What are some easy icebreaker questions to ask someone you just met at a party?"
+          },
+          {
+            type: "great",
             pts: 2,
-            text: "Walk over, smile, and say: 'Hi Sarah! And hi, I'm [Your Name], I don't think we've met yet.'",
-            feedback: "🟩 EXCELLENT (+2 pts): Confident and very natural. Taking the initiative to introduce yourself to strangers at a party is a great social skill.",
-            discussion: "Do you find it easy or difficult to introduce yourself to strangers in English?"
+            text: "Say: 'Hey Sarah! Nice to meet you, I'm [Your Name].' and offer a friendly wave.",
+            feedback: "🟦 GREAT (+2 pts): Clear, polite, and welcoming. A great everyday introduction.",
+            discussion: "Do people usually shake hands, wave, or hug in casual social gatherings where you live?"
           },
           {
             type: "good",
             pts: 1,
-            text: "Wave at Sarah and wait for her to introduce her new friend to you.",
-            feedback: "🟦 GOOD (+1 pt): Perfectly fine and normal, letting the mutual friend handle the introduction.",
-            discussion: "How do you usually introduce two people who don't know each other?"
-          },
-          {
-            type: "average",
-            pts: 0,
-            text: "Say 'Hey' quietly to the room and immediately sit down on the sofa.",
-            feedback: "🟧 AVERAGE (+0 pts): You missed a good opportunity to be social and make a new friend.",
-            discussion: "What simple phrases can you use to join a conversation at a party?"
+            text: "Say 'Hi Sarah' and wait quietly for Sarah to introduce you to her friend.",
+            feedback: "🟨 GOOD (+1 pt): Perfectly polite, though taking the initiative yourself shows great social confidence in English!",
+            discussion: "How do you introduce two friends to each other in English?"
           },
           {
             type: "bad",
             pts: -1,
-            text: "Stare at the stranger and say: 'Who are you and why are you in Alex's house?'",
-            feedback: "🟥 BAD RESPONSE (-1 pt): Very hostile! This will make the new person feel incredibly unwelcome. Try another choice.",
-            discussion: "How can asking direct questions sound rude if the tone is wrong?"
+            text: "Look at Maya and ask bluntly: 'Who are you? I thought only Alex's close friends were invited.'",
+            feedback: "🟥 MISSTEP (-1 pt): Ouch—that would make any new guest feel unwelcome! You've got this—pick a friendlier way to break the ice.",
+            discussion: "How can we make newcomers feel comfortable in a group?"
           }
         ]
       },
       {
         id: 3,
+        isEmergency: false,
+        label: "Scenario 3 of 12",
         title: "Scenario 3: Ordering Pizza",
-        text: "Alex decides to order pizza for everyone. He asks the group: 'Does anyone mind if we get a Hawaiian pizza with pineapple?' You really hate warm pineapple.",
-        prompt: "How do you express your dislike casually?",
+        text: "Alex pulls out his phone to order pizza and asks: 'Does anyone mind if we get Hawaiian pizza with pineapple?' You really dislike warm pineapple on pizza.",
+        prompt: "How do you share your preference politely?",
         choices: [
           {
-            type: "excellent",
-            pts: 2,
-            text: "Laugh and say: 'I'm actually not a fan of pineapple on pizza. Could we do half pepperoni and half Hawaiian?'",
-            feedback: "🟩 EXCELLENT (+2 pts): Great compromise! You stated your preference honestly but offered an easy solution so everyone is happy.",
+            type: "outstanding",
+            pts: 3,
+            text: "Laugh lightly and say: 'I'm actually not a huge fan of pineapple on pizza. Could we do half pepperoni and half Hawaiian?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Textbook natural English! Using 'I'm not a huge fan of...' softens your refusal, and offering a half-and-half compromise solves everything.",
             discussion: "What is your favorite pizza topping, and how do you compromise on food with friends?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'I'd prefer something without pineapple if possible, maybe Margherita or veggie?'",
+            feedback: "🟦 GREAT (+2 pts): Polite and clear! Using 'I'd prefer...' is a very helpful B1 phrase for stating preferences.",
+            discussion: "What other polite phrases can you use to say what food you want or don't want?"
           },
           {
             type: "good",
             pts: 1,
-            text: "Say: 'I'll eat the other snacks, don't worry about me. Go ahead and get the Hawaiian.'",
-            feedback: "🟦 GOOD (+1 pt): Polite and low-maintenance, but friends usually want you to enjoy the meal too!",
+            text: "Say: 'Go ahead and order it—I'll just pick the pineapple off my slices!'",
+            feedback: "🟨 GOOD (+1 pt): Very easygoing! Still, good hosts usually appreciate knowing what you actually enjoy eating.",
             discussion: "Is it better to speak up about food preferences or just go along with the group?"
-          },
-          {
-            type: "average",
-            pts: 0,
-            text: "Say nothing, and then just pick the pineapple pieces off your slices later.",
-            feedback: "🟧 AVERAGE (+0 pts): Avoiding the conversation works, but it's easier to just communicate before ordering.",
-            discussion: "Why do some people avoid stating what they want in a group setting?"
           },
           {
             type: "bad",
             pts: -1,
-            text: "Groan loudly and say: 'Pineapple on pizza is disgusting! Anyone who eats that is crazy.'",
-            feedback: "🟥 BAD RESPONSE (-1 pt): Insulting people's tastes ruins the fun vibe. Try another choice.",
-            discussion: "How can you disagree with someone's tastes without insulting them?"
+            text: "Make a face and say: 'Ugh, pineapple on pizza is disgusting! Only weird people eat that.'",
+            feedback: "🟥 MISSTEP (-1 pt): Insulting other people's food tastes kills the friendly mood. No problem—try expressing your taste more gently!",
+            discussion: "Why is it helpful to criticize the food ('It's not for me') rather than the people who eat it?"
           }
         ]
       },
       {
         id: 4,
-        title: "Scenario 4: Explaining the Game",
-        text: "Alex pulls out a complex new board game. He starts explaining the rules very quickly. You missed a few steps and are totally confused about how to take a turn.",
+        isEmergency: false,
+        label: "Scenario 4 of 12",
+        title: "Scenario 4: Explaining the Game Rules",
+        text: "While waiting for the pizza, Alex sets up a strategy board game. He explains the rules very quickly, and you feel confused about what to do on your turn.",
         prompt: "What do you say to get clarification?",
         choices: [
           {
-            type: "excellent",
+            type: "outstanding",
+            pts: 3,
+            text: "Say: 'Sorry Alex, could you go over that last part again? I want to make sure I understand how turns work.'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Clear, polite, and confident! 'Could you go over that again?' is a fantastic everyday phrasal verb.",
+            discussion: "What phrases do you use when someone speaks too fast in English?"
+          },
+          {
+            type: "great",
             pts: 2,
-            text: "Say: 'Sorry, Alex, could you go over that last part again? I want to make sure I understand the turns.'",
-            feedback: "🟩 EXCELLENT (+2 pts): Clear and confident. Asking for clarification politely ensures you won't be confused later.",
-            discussion: "What English phrases do you use when you don't understand someone's explanation?"
+            text: "Say: 'Just to check—on my turn, do I draw a card first or move my piece first?'",
+            feedback: "🟦 GREAT (+2 pts): Asking a specific checking question shows you were listening and makes it easy for Alex to help.",
+            discussion: "Do you prefer reading instructions carefully or learning a game by playing a practice round?"
           },
           {
             type: "good",
             pts: 1,
-            text: "Say: 'I think I get most of it. Let's start playing and I'll learn as we go.'",
-            feedback: "🟦 GOOD (+1 pt): A very common and casual approach to learning games with friends.",
-            discussion: "Do you prefer reading rules carefully or learning by playing?"
-          },
-          {
-            type: "average",
-            pts: 0,
-            text: "Nod silently, pretending you understand, hoping the person next to you will help later.",
-            feedback: "🟧 AVERAGE (+0 pts): Pretending to understand can lead to awkward moments when it's your turn.",
-            discussion: "Why is it important for adult learners to practice saying 'I don't understand'?"
+            text: "Say: 'I think I get the basic idea. Let's play a practice round and see how it goes!'",
+            feedback: "🟨 GOOD (+1 pt): A relaxed and common approach, though clarifying the main rule first saves confusion later.",
+            discussion: "When is it okay to 'learn as you go,' and when should you ask questions first?"
           },
           {
             type: "bad",
             pts: -1,
-            text: "Sigh loudly and say: 'This game is too complicated and your explanation is terrible.'",
-            feedback: "🟥 BAD RESPONSE (-1 pt): Complaining and insulting the host will kill the mood entirely! Try another choice.",
-            discussion: "Why is patience important when friends share their hobbies with you?"
+            text: "Sigh loudly and say: 'This game makes zero sense and you're explaining it really badly.'",
+            feedback: "🟥 MISSTEP (-1 pt): Blaming the host's explanation can hurt their feelings. Keep encouraging the vibe—choose a supportive question above!",
+            discussion: "How can you ask for help without making the speaker feel bad?"
           }
         ]
       },
       {
         id: 5,
-        title: "Scenario 5: The Spilled Drink",
-        text: "While reaching across the table to move your game piece, your sleeve catches your glass of water. It tips over, spilling onto the edge of the game board and the table.",
-        prompt: "How do you handle the accident?",
+        isEmergency: true,
+        label: "🚨 EMERGENCY 1 OF 2",
+        title: "EMERGENCY 1: Smoke in the Kitchen!",
+        text: "Suddenly, the smoke alarm starts blaring loudly! Thick gray smoke is pouring out of Alex's kitchen—someone forgot garlic bread under the oven grill (broiler), and small flames are flickering inside the oven!",
+        prompt: "Everyone freezes for a second. What do you do right now?",
         choices: [
           {
-            type: "excellent",
+            type: "outstanding",
+            pts: 3,
+            text: "Stay calm and shout clearly: 'Turn off the oven and keep the oven door closed! I'll open the windows to clear the smoke!'",
+            feedback: "🟩 EMERGENCY CLEARED (+3 pts): Brilliant crisis leadership! Keeping the oven door shut starves the fire of oxygen, turning off the heat stops it, and opening windows clears the smoke safely.",
+            discussion: "Do you know basic fire safety vocabulary in English (smoke alarm, fire extinguisher, turn off the heat)?"
+          },
+          {
+            type: "great",
             pts: 2,
-            text: "Say: 'Oh no, I'm so sorry! I'll grab some paper towels right now.' and quickly go to the kitchen.",
-            feedback: "🟩 EXCELLENT (+2 pts): Taking immediate action and responsibility is exactly what a good friend does.",
-            discussion: "What immediate action should you take when you spill something at a friend's place?"
+            text: "Call out: 'Alex, turn off the stove! Everyone step back from the kitchen while we air out the room and check the extinguisher.'",
+            feedback: "🟦 EMERGENCY CLEARED (+2 pts): Great instincts! Keeping people safe, cutting the heat, and checking the extinguisher prevents panic.",
+            discussion: "Why is staying calm and giving short, clear instructions so important in an emergency?"
           },
           {
             type: "good",
             pts: 1,
-            text: "Say: 'My bad! I'm so clumsy. Alex, do you have a towel I can use?'",
-            feedback: "🟦 GOOD (+1 pt): A good, casual apology. Using 'My bad' is very common in informal American English.",
-            discussion: "Have you ever heard the phrase 'My bad' in English? When is it used?"
-          },
-          {
-            type: "average",
-            pts: 0,
-            text: "Freeze and repeatedly say: 'I'm sorry, I'm sorry, I'm sorry,' waiting for someone else to wipe it up.",
-            feedback: "🟧 AVERAGE (+0 pts): Over-apologizing without helping fix the problem can make the host more stressed.",
-            discussion: "Why is action sometimes better than just apologizing multiple times?"
+            text: "Quickly open the balcony door and fan the smoke alarm with a towel while Alex turns off the oven.",
+            feedback: "🟨 EMERGENCY CLEARED (+1 pt): Helpful action! Always make sure the oven heat is turned off first before fanning the alarm.",
+            discussion: "Have you ever accidentally set off a smoke detector while cooking?"
           },
           {
             type: "bad",
             pts: -1,
-            text: "Laugh and say: 'Oops! Good thing it was just water and not wine, right?' while ignoring the puddle.",
-            feedback: "🟥 BAD RESPONSE (-1 pt): Laughing off a mess you made without offering to clean it is very poor manners. Try another choice.",
-            discussion: "Why should you always help clean up your own messes?"
+            text: "Grab a pitcher of water, yank the oven door wide open, and throw water onto the flames!",
+            feedback: "🟥 GAME OVER (-1 pt): Opening the oven door feeds oxygen to the fire, and throwing water into a hot electric/grease oven can cause a dangerous steam or grease flare-up! In real emergencies, always turn off the heat and keep the door closed.",
+            discussion: "Why should you NEVER throw water on an oven or grease fire?"
           }
         ]
       },
       {
         id: 6,
-        title: "Scenario 6: Splitting the Bill",
-        text: "The pizza arrives. The total is $40. Alex paid the delivery driver with his card and is now sitting back down with the food.",
-        prompt: "How do you offer to pay for your share?",
+        isEmergency: false,
+        label: "Scenario 5 of 12",
+        title: "Scenario 5: The Spilled Drink",
+        text: "With the kitchen crisis safely handled and the windows open, everyone sits back down. Reaching across the table to move your game piece, your sleeve knocks over a glass of water near the board.",
+        prompt: "How do you handle the spill?",
         choices: [
           {
-            type: "excellent",
+            type: "outstanding",
+            pts: 3,
+            text: "Say: 'Oh no, I'm so sorry! Let me grab some paper towels right away.' and immediately hurry to the kitchen.",
+            feedback: "🟩 OUTSTANDING (+3 pts): Fast apology plus immediate action! Taking responsibility right away shows great manners.",
+            discussion: "What immediate steps should a guest take if they spill something at a friend's house?"
+          },
+          {
+            type: "great",
             pts: 2,
-            text: "Say: 'Thanks for covering it, Alex. Do you have a payment app so I can send you my share?'",
-            feedback: "🟩 EXCELLENT (+2 pts): Very considerate and modern. Offering to transfer money right away is great etiquette.",
-            discussion: "How do friends usually split bills in your culture?"
+            text: "Lift the game board away from the water first and say: 'My bad! Alex, where do you keep your kitchen towels?'",
+            feedback: "🟦 GREAT (+2 pts): Smart thinking to protect the game board first, and 'My bad!' is very natural casual English.",
+            discussion: "When is it appropriate to say 'My bad' versus 'I sincerely apologize'?"
           },
           {
             type: "good",
             pts: 1,
-            text: "Say: 'Thanks for the pizza! Let me buy the drinks or the next round of food next time.'",
-            feedback: "🟦 GOOD (+1 pt): Offering a 'next time' trade is very common among close friends.",
-            discussion: "Do you prefer splitting bills exactly or taking turns paying for everything?"
-          },
-          {
-            type: "average",
-            pts: 0,
-            text: "Eat the pizza and wait to see if Alex asks everyone for money later.",
-            feedback: "🟧 AVERAGE (+0 pts): Waiting to be asked can put the host in an uncomfortable position of asking for money.",
-            discussion: "Why is it uncomfortable to ask friends for money they owe you?"
+            text: "Say 'I'm so sorry!' a few times and use your napkin while waiting for Alex to bring a cloth.",
+            feedback: "🟨 GOOD (+1 pt): Polite, though offering to fetch the paper towels yourself takes pressure off the host.",
+            discussion: "Why is action often better than repeating 'I'm sorry' many times?"
           },
           {
             type: "bad",
             pts: -1,
-            text: "Say: 'Wow, you're so generous to buy us all free dinner! Thanks!'",
-            feedback: "🟥 BAD RESPONSE (-1 pt): Assuming your friend is paying for everyone without checking is taking advantage of them! Try another choice.",
-            discussion: "Why should you never assume someone else is paying for your meal?"
+            text: "Laugh and say: 'Oops! Good thing it's just water, it'll dry eventually!' without moving.",
+            feedback: "🟥 MISSTEP (-1 pt): Leaving a puddle on someone's table and game pieces isn't cool. No worries—pick a response that helps clean it up!",
+            discussion: "How do small acts of responsibility build trust among friends?"
           }
         ]
       },
       {
         id: 7,
-        title: "Scenario 7: The Boring Story",
-        text: "During a break in the game, Sarah starts telling a very long, slightly boring story about her day at work. The energy in the room is dropping.",
-        prompt: "How do you keep the mood positive?",
-        choices:
+        isEmergency: false,
+        label: "Scenario 6 of 12",
+        title: "Scenario 6: Splitting the Pizza Bill",
+        text: "The fresh pizzas arrive! The total is $40 for four people. Alex paid the delivery driver at the door and brings the hot boxes to the table.",
+        prompt: "How do you offer to pay your share?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Say: 'Thanks for getting the door, Alex! That's $10 each, right? Can I send you my share on your payment app or give you cash?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Thoughtful, accurate, and proactive! Doing the quick math ($10 each) saves the host from having to ask.",
+            discussion: "How do friends usually split restaurant or delivery bills in your culture?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Awesome, thanks Alex! Let me know how much I owe you for my share.'",
+            feedback: "🟦 GREAT (+2 pts): Polite and clear! 'How much do I owe you?' is an essential everyday English phrase.",
+            discussion: "Do you prefer splitting bills equally or paying only for what you ordered?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say: 'Thanks for the pizza! Next time we hang out, dinner is on me.'",
+            feedback: "🟨 GOOD (+1 pt): Very friendly among close friends, though checking if Alex prefers splitting right now is even safer.",
+            discussion: "What does 'Dinner is on me' mean in English?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Grab two slices and say: 'Wow, free pizza! You're so rich and generous, Alex!'",
+            feedback: "🟥 MISSTEP (-1 pt): Never assume a friend is paying for everyone unless they explicitly say 'My treat!' Try offering to pay your share above.",
+            discussion: "Why can it feel awkward for a host to ask friends for money they owe?"
+          }
+        ]
+      },
+      {
+        id: 8,
+        isEmergency: false,
+        label: "Scenario 7 of 12",
+        title: "Scenario 7: The Long Work Story",
+        text: "While eating pizza, Sarah starts telling a very long, detailed story about a boring spreadsheet problem at her office. People are starting to look sleepy.",
+        prompt: "How do you keep the conversation friendly and lively?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Listen politely, nod, and transition warmly: 'That sounds like a stressful week! Now that it's Friday, what's everyone's ideal weekend plan?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Great social skill! You validated Sarah's feelings first, then smoothly opened the topic to the whole group.",
+            discussion: "How can you politely change the topic in English without interrupting rudely?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Smile and ask: 'So how did you finally solve it? Hopefully your boss gave you the afternoon off!'",
+            feedback: "🟦 GREAT (+2 pts): Friendly and supportive! Helping the speaker wrap up the ending keeps the mood light.",
+            discussion: "Do you enjoy talking about work during social events, or do you prefer other topics?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Smile quietly, eat your pizza, and wait for someone else to change the subject.",
+            feedback: "🟨 GOOD (+1 pt): Patient and polite, though practicing gentle topic transitions is a super useful conversation skill.",
+            discussion: "What topics are usually safe and fun at a casual dinner or game night?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Yawn loudly and say: 'Sarah, nobody cares about your boring job—let's play the game already.'",
+            feedback: "🟥 MISSTEP (-1 pt): That would embarrass Sarah in front of everyone. You're doing great—choose a kind way to guide the conversation!",
+            discussion: "Why is protecting someone's dignity in a group so important?"
+          }
+        ]
+      },
+      {
+        id: 9,
+        isEmergency: false,
+        label: "Scenario 8 of 12",
+        title: "Scenario 8: Phone Distraction During the Game",
+        text: "You're back to playing the board game. It's Maya's turn, and everyone is waiting, but she is looking down at her phone texting and hasn't noticed.",
+        prompt: "How do you get her attention politely?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Smile and say gently: 'Hey Maya, no rush, but I think it's over to you whenever you're ready!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Friendly, zero pressure, and super natural! Adding 'no rush' and 'whenever you're ready' keeps things relaxed.",
+            discussion: "How do you feel about people using phones during board games or meals with friends?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say lightly: 'Maya, you're up! What's your next move?'",
+            feedback: "🟦 GREAT (+2 pts): Casual and upbeat! 'You're up!' is the classic English phrase for telling someone it's their turn.",
+            discussion: "What other short phrases do native speakers use during games ('Your turn', 'Pass the dice', 'Nice move')?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Wait another 30 seconds silently until Maya looks up on her own.",
+            feedback: "🟨 GOOD (+1 pt): Very patient, though a friendly nudge keeps the game moving for everyone else.",
+            discussion: "When is it better to wait silently versus giving a gentle reminder?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Tap the table loudly and snap: 'Put your phone away! You're ruining the game for everyone.'",
+            feedback: "🟥 MISSTEP (-1 pt): Way too harsh—Maya might even be replying to an important message! Pick a friendly reminder above.",
+            discussion: "How does tone of voice change the exact same message?"
+          }
+        ]
+      },
+      {
+        id: 10,
+        isEmergency: true,
+        label: "🚨 EMERGENCY 2 OF 2",
+        title: "EMERGENCY 2: Severe Peanut Allergy Scare!",
+        text: "During a snack break, Maya takes one bite of a homemade cookie someone brought. Suddenly, her eyes widen—she coughs, grabs her throat, and says tightly: 'Wait... did this have peanuts in it? I'm severely allergic!'",
+        prompt: "She looks panicked and her breathing sounds tight. What do you do immediately?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Act calmly and ask right away: 'Do you have an EpiPen with you? Where is your bag? Alex, get ready to call emergency services!'",
+            feedback: "🟩 EMERGENCY CLEARED (+3 pts): Life-saving response! Asking immediately about an epinephrine auto-injector (EpiPen), locating her bag, and preparing to call emergency services is the gold standard.",
+            discussion: "Do you know the emergency phone numbers in English-speaking countries (911 in the US/Canada, 999 in the UK, 112 in Europe)?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say firmly: 'Sit down right here, Maya—let's check your bag for allergy medicine right now while Alex calls 112/911 for help!'",
+            feedback: "🟦 EMERGENCY CLEARED (+2 pts): Clear, supportive, and fast! Helping her sit safely and calling medical help without delay is critical.",
+            discussion: "How do you ask someone about food allergies before sharing homemade food?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Tell everyone to stop eating the cookies, check the ingredients immediately, and ask Maya what medicine she needs.",
+            feedback: "🟨 EMERGENCY CLEARED (+1 pt): Good first reaction! In a severe allergy emergency, always be ready to call an ambulance immediately if symptoms worsen.",
+            discussion: "What food allergy words are most important to know in English (peanuts, tree nuts, shellfish, dairy, gluten)?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Wave your hand and say: 'Oh, it was only one tiny bite! Just drink a glass of water and lie down alone in the bedroom.'",
+            feedback: "🟥 GAME OVER (-1 pt): Severe peanut allergies (anaphylaxis) can be life-threatening even from a tiny crumb, and leaving someone alone without medical help is extremely dangerous!",
+            discussion: "Why should someone having an allergic reaction NEVER be left alone?"
+          }
+        ]
+      },
+      {
+        id: 11,
+        isEmergency: false,
+        label: "Scenario 9 of 12",
+        title: "Scenario 9: A Friendly Rules Disagreement",
+        text: "Thankfully, Maya found her antihistamine/EpiPen in her purse and feels completely fine after resting. Later in the final round of the game, Alex and Sarah disagree over whether a special card can be played twice.",
+        prompt: "They look at you to ask what you think. How do you respond?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Say cheerfully: 'Let's check the rulebook for 10 seconds—and if it's unclear, let's just flip a coin so we keep having fun!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Fair, diplomatic, and fun! Suggesting a quick rule check or coin flip prevents arguments.",
+            discussion: "Are you a competitive player or do you just play games to socialize?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Good question! I think the card says once per turn, let's read it together.'",
+            feedback: "🟦 GREAT (+2 pts): Calm and objective! Focusing on the text rather than taking sides keeps everyone happy.",
+            discussion: "What phrases help keep a disagreement friendly in English ('Let's double-check', 'That's a fair point')?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Smile and say: 'Honestly, I'm fine with whatever you two decide!'",
+            feedback: "🟨 GOOD (+1 pt): Easygoing and peaceful, though helping find a quick solution shows great teamwork.",
+            discussion: "When is it wise to stay neutral in a minor disagreement?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Point at Sarah and yell: 'You're obviously cheating! Stop trying to bend the rules.'",
+            feedback: "🟥 MISSTEP (-1 pt): Accusing a friend of cheating over a casual board game ruins the night. Keep it light—pick a diplomatic option above!",
+            discussion: "Why is accusing someone of cheating such a strong reaction in English?"
+          }
+        ]
+      },
+      {
+        id: 12,
+        isEmergency: false,
+        label: "Scenario 10 of 12",
+        title: "Scenario 10: Including a Quiet Guest",
+        text: "You notice that Maya has been a little quiet since the earlier excitement, while you, Alex, and Sarah are chatting animatedly about your favorite movies.",
+        prompt: "How do you include Maya in the conversation?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Turn toward Maya with a warm smile and ask: 'What about you, Maya? Have you seen any great movies or shows lately?'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Inclusive and empathetic! Asking 'What about you?' is one of the best conversational habits in any language.",
+            discussion: "How does it feel when someone includes you in a group conversation in English?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'Maya, we're debating the best comedy movie ever—do you have a favorite?'",
+            feedback: "🟦 GREAT (+2 pts): Summarizing the topic briefly makes it super easy for a quiet person to jump in!",
+            discussion: "Why is summarizing the topic helpful when inviting someone into a discussion?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Make friendly eye contact and smile at Maya while Sarah is talking.",
+            feedback: "🟨 GOOD (+1 pt): Warm body language helps, and pairing it with an open question works wonders.",
+            discussion: "What non-verbal signals show someone they are welcome in a group?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Stare at Maya and say: 'Why are you being so quiet? Say something!'",
+            feedback: "🟥 MISSTEP (-1 pt): Putting someone on the spot like that usually makes them feel even shyer! Try a warm, open question instead.",
+            discussion: "Why does asking 'Why are you so quiet?' usually backfire?"
+          }
+        ]
+      },
+      {
+        id: 13,
+        isEmergency: false,
+        label: "Scenario 11 of 12",
+        title: "Scenario 11: The Last Slice of Pizza",
+        text: "There is one last slice of pepperoni pizza left in the box. You're still a tiny bit hungry, and you notice nobody has reached for it yet.",
+        prompt: "What do you do?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Ask the group: 'Does anyone want this last slice, or should we split it? If nobody wants it, I'll happily take it!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): Classic polite etiquette! Offering to share or checking with the group first shows great awareness.",
+            discussion: "Is there a special name or custom for 'the last piece of food' in your culture?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Ask Alex and the others: 'Hey, did everyone get enough to eat before I grab the last piece?'",
+            feedback: "🟦 GREAT (+2 pts): Very considerate! Checking if everyone had enough is polite and natural.",
+            discussion: "How do people politely offer or decline the last piece of food in English?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Leave the last slice in the box so someone else can have it if they want.",
+            feedback: "🟨 GOOD (+1 pt): Very polite! Though asking if anyone wants it prevents food from going to waste.",
+            discussion: "Why do people sometimes hesitate to take the last piece on a shared plate?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Snatch the last slice without asking while someone else is reaching toward the box.",
+            feedback: "🟥 MISSTEP (-1 pt): Grabbing the last piece without checking is poor table manners. You're almost at the finish line—pick a considerate response!",
+            discussion: "Why do small table manners make a big impression?"
+          }
+        ]
+      },
+      {
+        id: 14,
+        isEmergency: false,
+        label: "Scenario 12 of 12",
+        title: "Scenario 12: Wrapping Up & Saying Goodbye",
+        text: "It's 11:30 PM, the game is finished, and everyone is getting tired. It's time to head home after a memorable evening.",
+        prompt: "How do you say goodbye to Alex and the group?",
+        choices: [
+          {
+            type: "outstanding",
+            pts: 3,
+            text: "Help toss a few empty cups in the bin and say: 'Thanks again for a fantastic night, Alex! Great meeting you, Maya—let's do this again soon!'",
+            feedback: "🟩 OUTSTANDING (+3 pts): What a graceful exit! Helping tidy up slightly, thanking the host, and mentioning meeting Maya again ends the night on a high note.",
+            discussion: "What are your favorite ways to say goodbye and thank a host in English?"
+          },
+          {
+            type: "great",
+            pts: 2,
+            text: "Say: 'I had such a great time tonight! Thanks for hosting, Alex, and have a safe trip home everyone.'",
+            feedback: "🟦 GREAT (+2 pts): Warm, natural, and thoughtful! Wishing everyone a safe trip home is a wonderful touch.",
+            discussion: "Do people text their friends 'I made it home safely' in your country?"
+          },
+          {
+            type: "good",
+            pts: 1,
+            text: "Say: 'Well, it's getting late, so I'm going to head out. See you guys later!'",
+            feedback: "🟨 GOOD (+1 pt): Casual and clear! 'I'm going to head out' is very natural spoken English for leaving.",
+            discussion: "What does the phrasal verb 'head out' mean?"
+          },
+          {
+            type: "bad",
+            pts: -1,
+            text: "Stand up abruptly, grab your coat, and walk out the front door without saying goodbye to anyone.",
+            feedback: "🟥 MISSTEP (-1 pt): Leaving without saying goodbye (an 'Irish goodbye') can worry or confuse your host at a small gathering. Choose a warm goodbye above!",
+            discussion: "Why is saying goodbye properly especially important at a small house party?"
+          }
+        ]
+      }
+    ];
+
+    const MAX_SCORE = gameSteps.length * 3; // 14 * 3 = 42
+
+    let currentIndex = 0;
+    let score = 0;
+    let stepResolved = false;
+    let scenariosCompleted = 0;
+    let emergenciesSurvived = 0;
+
+    // DOM References
+    const gameContainer = document.getElementById("game-container");
+    const landingPage = document.getElementById("landing-page");
+    const gameplayPage = document.getElementById("gameplay-page");
+    const gameoverPage = document.getElementById("gameover-page");
+    const debriefPage = document.getElementById("debrief-page");
+
+    const progressEl = document.getElementById("progress");
+    const scoreEl = document.getElementById("score");
+    const emergencyBannerEl = document.getElementById("emergency-banner");
+    const stepTitleEl = document.getElementById("step-title");
+    const storyEl = document.getElementById("story");
+    const feedbackEl = document.getElementById("feedback");
+    const discussionEl = document.getElementById("discussion");
+    const promptEl = document.getElementById("prompt");
+    const choicesEl = document.getElementById("choices");
+    const continueBtn = document.getElementById("continue-btn");
+
+    // Fisher-Yates unbiased shuffle
+    function shuffleArray(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateScoreDisplay() {
+      scoreEl.textContent = `Score: ${score} / ${MAX_SCORE}`;
+    }
+
+    function showScreen(screen) {
+      landingPage.style.display = screen === "landing" ? "block" : "none";
+      gameplayPage.style.display = screen === "gameplay" ? "block" : "none";
+      gameoverPage.style.display = screen === "gameover" ? "block" : "none";
+      debriefPage.style.display = screen === "debrief" ? "block" : "none";
+    }
+
+    function startGame() {
+      currentIndex = 0;
+      score = 0;
+      stepResolved = false;
+      scenariosCompleted = 0;
+      emergenciesSurvived = 0;
+      updateScoreDisplay();
+      showScreen("gameplay");
+      renderStep();
+    }
+
+    function renderStep() {
+      if (currentIndex >= gameSteps.length) {
+        showDebrief();
+        return;
+      }
+
+      const step = gameSteps[currentIndex];
+      stepResolved = false;
+
+      // Emergency visual styling
+      if (step.isEmergency) {
+        gameContainer.classList.add("emergency-mode");
+        emergencyBannerEl.style.display = "flex";
+        progressEl.style.color = "#b91c1c";
+      } else {
+        gameContainer.classList.remove("emergency-mode");
+        emergencyBannerEl.style.display = "none";
+        progressEl.style.color = "";
+      }
+
+      progressEl.textContent = step.label;
+      stepTitleEl.textContent = step.title;
+      storyEl.textContent = step.text;
+      promptEl.textContent = step.prompt;
+
+      feedbackEl.style.display = "none";
+      feedbackEl.className = "feedback-box";
+      feedbackEl.textContent = "";
+
+      discussionEl.style.display = "none";
+      discussionEl.innerHTML = "";
+
+      continueBtn.style.display = "none";
+      choicesEl.innerHTML = "";
+
+      const shuffledChoices = shuffleArray(step.choices);
+
+      shuffledChoices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = choice.text;
+        btn.addEventListener("click", () => handleChoice(choice, btn, step));
+        choicesEl.appendChild(btn);
+      });
+
+      gameContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function handleChoice(choice, clickedBtn, step) {
+      if (stepResolved || clickedBtn.disabled) {
+        return;
+      }
+
+      score += choice.pts;
+      updateScoreDisplay();
+
+      // Check for Emergency Game Over condition (-1 pt in an Emergency)
+      if (step.isEmergency && choice.pts < 0) {
+        triggerGameOver(choice, step);
+        return;
+      }
+
+      feedbackEl.textContent = choice.feedback;
+      feedbackEl.className = `feedback-box ${choice.type}`;
+      feedbackEl.style.display = "block";
+
+      discussionEl.innerHTML = `<strong>💬 Discussion Prompt:</strong> ${choice.discussion}`;
+      discussionEl.style.display = "block";
+
+      if (choice.pts > 0) {
+        // Positive choice resolves the step
+        stepResolved = true;
+        if (step.isEmergency) {
+          emergenciesSurvived += 1;
+        } else {
+          scenariosCompleted += 1;
+        }
+
+        const allButtons = choicesEl.querySelectorAll(".choice-btn");
+        allButtons.forEach((btn) => {
+          btn.disabled = true;
+        });
+        clickedBtn.classList.add("selected-positive");
+
+        continueBtn.textContent =
+          currentIndex === gameSteps.length - 1
+            ? "See Final Results 🎉 →"
+            : "Continue →";
+        continueBtn.style.display = "block";
+      } else {
+        // Regular scenario -1 choice: disable this button and let user try again
+        clickedBtn.disabled = true;
+        clickedBtn.classList.add("tried-bad");
+      }
+
+      feedbackEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function triggerGameOver(choice, step) {
+      gameContainer.classList.remove("emergency-mode");
+      showScreen("gameover");
+
+      const gameoverContent = document.getElementById("gameover-content");
+      gameoverContent.innerHTML = `
+        <div class="band-title" style="color:#b91c1c;">${step.title}</div>
+        <p><strong>What happened:</strong> ${choice.feedback.replace("🟥 GAME OVER (-1 pt): ", "")}</p>
+        <p style="background:#ffffff; padding:14px; border-radius:8px; border-left:4px solid #0ea5e9; color:#1e293b;">
+          <strong>🌟 Encouraging Coach Note:</strong> Don't feel discouraged! High-pressure emergencies are tough in any language, and practicing here in a safe game is the best way to build real-world confidence. Review the safety tip above, discuss it with your group, and give this emergency another shot!
+        </p>
+        <div class="stat-pills">
+          <span class="stat-pill">Current Score: ${score} / ${MAX_SCORE}</span>
+          <span class="stat-pill">Scenarios Cleared: ${scenariosCompleted} / 12</span>
+        </div>
+      `;
+    }
+
+    function retryEmergency() {
+      // Restore the 1 point lost on the failed emergency attempt so retry is fair
+      score += 1;
+      updateScoreDisplay();
+      showScreen("gameplay");
+      renderStep();
+    }
+
+    function nextStep() {
+      if (!stepResolved) return;
+      currentIndex += 1;
+      if (currentIndex < gameSteps.length) {
+        renderStep();
+      } else {
+        showDebrief();
+      }
+    }
+
+    function showDebrief() {
+      gameContainer.classList.remove("emergency-mode");
+      showScreen("debrief");
+
+      let bandTitle = "";
+      let bandColor = "";
+      let encouragingMessage = "";
+
+      if (score >= 36) {
+        bandTitle = "🏆 Social Superstar & Crisis Hero!";
+        bandColor = "#15803d";
+        encouragingMessage =
+          "Incredible work! Your English is warm, polite, natural, and calm even under pressure. You made everyone feel welcome, handled tricky social moments with grace, and kept your friends safe during both emergencies!";
+      } else if (score >= 26) {
+        bandTitle = "🌟 Great Guest & Quick Thinker!";
+        bandColor = "#0369a1";
+        encouragingMessage =
+          "Fantastic job! You communicated clearly, respected everyone's feelings, and stayed cool during the emergencies. Paying attention to small polite 'softeners' in English will take your fluency even higher!";
+      } else if (score >= 16) {
+        bandTitle = "👍 Solid Effort & Good Instincts!";
+        bandColor = "#b45309";
+        encouragingMessage =
+          "Well done for making it through the whole night and surviving both emergencies! You're building great instincts for everyday English conversation. Try playing again to test how small changes in phrasing boost your score!";
+      } else {
+        bandTitle = "🌱 Brave Learner — Keep Practicing!";
+        bandColor = "#0ea5e9";
+        encouragingMessage =
+          "You finished all 12 scenarios and survived both emergencies—great perseverance! Social tone in a second language takes practice, and every mistake here is a stepping stone to real-life confidence. Play again to try out warmer responses!";
+      }
+
+      const debriefContent = document.getElementById("debrief-content");
+      debriefContent.innerHTML = `
+        <div class="debrief-card">
+          <div class="band-title" style="color:${bandColor};">${bandTitle}</div>
+          <div class="stat-pills">
+            <span class="stat-pill">Final Score: ${score} / ${MAX_SCORE}</span>
+            <span class="stat-pill">Scenarios Completed: ${scenariosCompleted} / 12</span>
+            <span class="stat-pill">Emergencies Survived: ${emergenciesSurvived} / 2</span>
+          </div>
+          <p>${encouragingMessage}</p>
+          <div class="discussion-box" style="margin-bottom:0;">
+            <strong>🗣️ Final Group Reflection:</strong> Which social scenario or emergency felt the most realistic to you, and what is one new English phrase from tonight's game that you want to use in real life?
+          </div>
+        </div>
+      `;
+    }
+
+    function resetGame() {
+      gameContainer.classList.remove("emergency-mode");
+      showScreen("landing");
+    }
+
+    // Event Listeners
+    document.getElementById("start-btn").addEventListener("click", startGame);
+    continueBtn.addEventListener("click", nextStep);
+    document.getElementById("retry-emergency-btn").addEventListener("click", retryEmergency);
+    document.getElementById("restart-from-gameover-btn").addEventListener("click", resetGame);
+    document.getElementById("play-again-btn").addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
