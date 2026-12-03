@@ -20,7 +20,7 @@ jobs:
           python3 - << 'EOF'
           import pathlib, re
 
-          footer_tag = '<script src="https://YOUR-USERNAME.github.io/YOUR-REPO/footer.js"></script>'
+          footer_tag = '<script src="https://balmain-english.github.io/decisionmaker-general/footer.js"></script>'
           noindex_tag = '<meta name="robots" content="noindex, nofollow">'
 
           for path in pathlib.Path(".").rglob("*.html"):
