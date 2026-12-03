@@ -1,0 +1,46 @@
+name: Auto-Add Copyright & Noindex
+
+on:
+  push:
+    paths:
+      - '**.html'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inject noindex tag and footer script
+        run: |
+          python3 - << 'EOF'
+          import pathlib, re
+
+          footer_tag = '<script src="https://YOUR-USERNAME.github.io/YOUR-REPO/footer.js"></script>'
+          noindex_tag = '<meta name="robots" content="noindex, nofollow">'
+
+          for path in pathlib.Path(".").rglob("*.html"):
+              text = path.read_text(encoding="utf-8")
+              updated = text
+
+              if "noindex" not in updated.lower() and re.search(r"</head>", updated, re.IGNORECASE):
+                  updated = re.sub(r"</head>", f"  {noindex_tag}\n</head>", updated, count=1, flags=re.IGNORECASE)
+
+              if "footer.js" not in updated and re.search(r"</body>", updated, re.IGNORECASE):
+                  updated = re.sub(r"</body>", f"  {footer_tag}\n</body>", updated, count=1, flags=re.IGNORECASE)
+
+              if updated != text:
+                  path.write_text(updated, encoding="utf-8")
+          EOF
+
+      - name: Commit updated HTML files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --staged --quiet || git commit -m "Add discreet copyright footer and noindex tag"
+          git push
